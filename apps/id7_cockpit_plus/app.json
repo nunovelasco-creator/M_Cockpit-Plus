@@ -2,7 +2,7 @@
   "id": "id7_cockpit_plus",
   "title": "M_Cockpit Plus",
   "description": "M_Cockpit Plus — structured native menus, size and position controls, extended album art support",
-  "version": "1.2.2",
+  "version": "1.3.0",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "idrive7-cockpit-plus",
@@ -569,6 +569,7 @@
         "widgetMedia",
         "mediaMStyle",
         "mediaBackdrop",
+        "mediaBackdropTransparency",
         "mediaShowAlbum",
         [
           "header",
@@ -2196,6 +2197,26 @@
           "off",
           "Off"
         ]
+      ]
+    },
+    {
+      "key": "mediaBackdropTransparency",
+      "label": "Media background transparency",
+      "type": "number",
+      "unit": "%",
+      "default": 0,
+      "steps": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        90,
+        100
       ]
     }
   ],

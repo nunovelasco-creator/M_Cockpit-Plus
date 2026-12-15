@@ -1566,7 +1566,8 @@ class OverlayRenderer {
         const clusterEtaEnabled = s.clusterEtaPill !== false && layoutState.widgets.eta_pill.enabled !== false;
         const speedScale = scaleFactorOf(s.speedScale);
         const speedFontStyle = (s.speedFontStyle === 'oem' || s.speedFontStyle === 'num') ? 'oem' : 'sport';
-        const showMediaBackdrop = s.mediaBackdrop !== false;
+        const mediaTransparency = clamp(Number(s.mediaBackdropTransparency === undefined ? 0 : s.mediaBackdropTransparency) || 0, 0, 100);
+        const showMediaBackdrop = s.mediaBackdrop !== false && mediaTransparency < 100;
         const mMediaStyle = s.mediaMStyle === true;
         const showMediaAlbum = s.mediaShowAlbum === true;
         const tempThresh = resolveTempThresholds(s);
@@ -2156,13 +2157,13 @@ class OverlayRenderer {
                         : null;
                     this.mediaMarqueeActive = Boolean(titleInfo && titleInfo.scrolling && media.playing !== false);
                     const offKey = titleInfo ? (titleInfo.scrolling ? Math.round(titleInfo.offsetPx / 2) : 0) : 0;
-                    const rwKey = 'M|' + getLanguage() + '|' + rwRect.x + ',' + rwRect.y + '|' + (showMediaBackdrop ? 1 : 0) + '|' + (mMediaStyle ? 1 : 0) + '|' + (isIceCar ? 1 : 0) + '|' + (hasAlbumLine ? media.album : '') + '|' + (media
+                    const rwKey = 'M|' + getLanguage() + '|' + rwRect.x + ',' + rwRect.y + '|' + (showMediaBackdrop ? 1 : 0) + '|' + mediaTransparency + '|' + (mMediaStyle ? 1 : 0) + '|' + (isIceCar ? 1 : 0) + '|' + (hasAlbumLine ? media.album : '') + '|' + (media
                         ? [media.active ? 1 : 0, media.playing ? 1 : 0, media.title, media.artist, media.coverRev,
                             media.cover && media.cover.id ? media.cover.id : '',
                             offKey, remKey, totKey].join('|')
                         : 'none');
                     if (rwKey !== this.lastRightWidgetKey || !lRw.prevBuf) {
-                        this._paintRightMedia(lRw.cv, media, titleInfo, rwRect.x, rwRect.y, showMediaBackdrop, { isIce: isIceCar, showAlbum: hasAlbumLine, mStyle: mMediaStyle });
+                        this._paintRightMedia(lRw.cv, media, titleInfo, rwRect.x, rwRect.y, showMediaBackdrop, { isIce: isIceCar, showAlbum: hasAlbumLine, mStyle: mMediaStyle, transparency: mediaTransparency });
                         this.lastRightWidgetKey = rwKey;
                     }
                     this._lastMediaCtx = { rwRect, showMediaBackdrop, showMediaAlbum, isIce: isIceCar, page: rightWidgetPage, panelAllowed: true };
@@ -2756,7 +2757,8 @@ class OverlayRenderer {
     _paintRightMedia(cv, media, titleInfoPre, ox, oy, showBackdropOpt, opts) {
         cv.clear(COL.clear);
         const o = opts || {};
-        const showBackdrop = showBackdropOpt !== false;
+        const transparency = clamp(Number(o.transparency) || 0, 0, 100);
+        const showBackdrop = showBackdropOpt !== false && transparency < 100;
         const isIce = Boolean(o.isIce);
         const drawMediaTxt = drawTextBoldShadow;
         const coverSide = COVER_SIDE; // 176
@@ -2793,12 +2795,13 @@ class OverlayRenderer {
                 }
                 if (bgBuf && bgBuf.length === cv.d.length) {
                     bgBuf.copy(cv.d);
+                    if(transparency>0)for(let i=3;i<cv.d.length;i+=4)cv.d[i]=Math.round(cv.d[i]*(100-transparency)/100);
                 }
             }
             blitCoverArt(cv, coverX, coverY, cover, 4);
         } else {
             if (showBackdrop) {
-                paintRadialGlow(cv, fgCx, coverY + Math.round(coverSide / 2), 138, isIce ? [255, 130, 38] : [56, 178, 246], hasMedia ? 38 : 24);
+                paintRadialGlow(cv, fgCx, coverY + Math.round(coverSide / 2), 138, isIce ? [255, 130, 38] : [56, 178, 246], Math.round((hasMedia ? 38 : 24)*(100-transparency)/100));
             }
             const noteCol = isIce ? COL.amberOrange : COL.icyBlue;
             cv.roundRect(coverX, coverY, coverSide, coverSide, 4, COL.tileBg);
@@ -2869,7 +2872,8 @@ class OverlayRenderer {
         if (!lRw || !lRw.visible) return false;
         const now = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
         const media = mediaSnap || null;
-        const showMediaBackdrop = s.mediaBackdrop !== false;
+        const mediaTransparency = clamp(Number(s.mediaBackdropTransparency === undefined ? 0 : s.mediaBackdropTransparency) || 0, 0, 100);
+        const showMediaBackdrop = s.mediaBackdrop !== false && mediaTransparency < 100;
         const mMediaStyle = s.mediaMStyle === true;
         const showMediaAlbum = s.mediaShowAlbum === true;
         const hasAlbumLine = Boolean(showMediaAlbum && media && media.active && media.title && media.album);
@@ -2882,13 +2886,13 @@ class OverlayRenderer {
             : null;
         this.mediaMarqueeActive = Boolean(titleInfo && titleInfo.scrolling && media.playing !== false);
         const offKey = titleInfo ? (titleInfo.scrolling ? Math.round(titleInfo.offsetPx / 2) : 0) : 0;
-        const rwKey = 'M|' + getLanguage() + '|' + ctx.rwRect.x + ',' + ctx.rwRect.y + '|' + (showMediaBackdrop ? 1 : 0) + '|' + (mMediaStyle ? 1 : 0) + '|' + (isIce ? 1 : 0) + '|' + (hasAlbumLine ? media.album : '') + '|' + (media
+        const rwKey = 'M|' + getLanguage() + '|' + ctx.rwRect.x + ',' + ctx.rwRect.y + '|' + (showMediaBackdrop ? 1 : 0) + '|' + mediaTransparency + '|' + (mMediaStyle ? 1 : 0) + '|' + (isIce ? 1 : 0) + '|' + (hasAlbumLine ? media.album : '') + '|' + (media
             ? [media.active ? 1 : 0, media.playing ? 1 : 0, media.title, media.artist, media.coverRev,
                 media.cover && media.cover.id ? media.cover.id : '',
                 offKey, remKey, totKey].join('|')
             : 'none');
         if (rwKey === this.lastRightWidgetKey && (!this.cr || lRw.prevBuf)) return false;
-        this._paintRightMedia(lRw.cv, media, titleInfo, ctx.rwRect.x, ctx.rwRect.y, showMediaBackdrop, { isIce, showAlbum: hasAlbumLine, mStyle: mMediaStyle });
+        this._paintRightMedia(lRw.cv, media, titleInfo, ctx.rwRect.x, ctx.rwRect.y, showMediaBackdrop, { isIce, showAlbum: hasAlbumLine, mStyle: mMediaStyle, transparency: mediaTransparency });
         this.lastRightWidgetKey = rwKey;
         this._upload('right_widget');
         return true;

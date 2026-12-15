@@ -1,6 +1,12 @@
-# M_Cockpit Plus — V1.2.2 (development candidate)
+# M_Cockpit Plus — V1.3.0 (development candidate)
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
+
+## V1.3.0 changes
+
+- M_Tube graphical primitives copied independently into the application; persistent multimedia shortcut, explicit option pages, grouped large +/- controls and shared settings actions. Native fallback retained.
+- Register native Recorder targets, gate selection on foreground ownership, accept numeric and named iDrive controller events, and return through the page stack. Immersive touch claims include the app's header. Physical controller behaviour remains unverified.
+- Media backdrop toggle and 0–100% transparency apply only to background/glow, not cover, title or progress. FullView continues to use a custom BMW-data card. Genuine BMW 0x200 card concurrently with FullView is not implemented; stock mode restores it with the native map. No change to DKOMBI slot ownership or warnings.
 
 ## V1.2.2 changes
 

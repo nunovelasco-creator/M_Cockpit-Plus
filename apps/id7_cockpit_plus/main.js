@@ -1034,6 +1034,7 @@ mgu.run({
                 spec: ctx.spec, settings: settings, rows: premiumRows,
                 actions: premiumActions,
                 enabled: id => premiumEnabled[id] !== false,
+                canSelect: () => !ctx.display || (ctx.display.active('M_HOME') && ctx.display.own()),
                 onPage: page => updatePremiumVisibility(page, ui.isVisible('M_HOME')),
                 action: id => {
                     const fn = premiumActions[id];
@@ -1045,6 +1046,7 @@ mgu.run({
                 close: () => ui.close('M_HOME')
             });
             ui.onClick('BTN_NATIVE_MENU', () => { updatePremiumVisibility('MAIN', false); ui.open('MAIN'); });
+            if (ctx.display) ctx.display.onAppBack = () => premium.back();
             if (typeof ctx.hideButton === 'function') ctx.hideButton('BTN_NATIVE_MENU');
             ui.onVisible((name, shown) => { if (name === 'M_HOME') updatePremiumVisibility(premium.page(), shown); });
             ctx.loop('M_HOME', 3, () => {

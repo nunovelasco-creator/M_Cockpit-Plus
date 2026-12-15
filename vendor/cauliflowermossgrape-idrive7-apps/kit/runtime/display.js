@@ -202,7 +202,7 @@ class Display {
     _grab() {
         if (!this.gpu) return;
         const gate = !this.gpu.native || !this.gpu.info || this.gpu.info.controller;
-        this.gpu.grab(this.grabbing || (this.own() && gate && !process.env.MGU_NO_GRAB));
+        this.gpu.grab(this._shown() && !this.blocked && (this.grabbing || (this.own() && gate && !process.env.MGU_NO_GRAB)));
     }
 
     /** The kit runs the screen: mgu-render/1 with touch, full-screen layout. */
@@ -246,6 +246,7 @@ class Display {
     }
     /** HMI back (the controller pushed left): the app's screen closes as with the HMI's back arrow. */
     _back() {
+        if(this.onAppBack && this.active() && this.own()){ this.onAppBack(); this.focusKey=null; return; }
         this.log.info('display: back (controller pushed left)');
         Promise.resolve(this.ui.close(this.screen.name)).catch((e) => this.log.warn('back: ' + e));
     }
@@ -311,11 +312,16 @@ class Display {
 
     /** The controller (held by the kit): knob, press and push, from the renderer. */
     _ccu(v) {
-        const k = Number(v.frontRotaryEncoderOperation), pb = Number(v.frontRotaryEncoderPushButton), df = Number(v.frontRotaryEncoderDeflection);
+        if (!this.active() || !this.own() || !v) { this.ccuLast=null; return; }
+        const k = Number(v.frontRotaryEncoderOperation);
+        const p = v.frontRotaryEncoderPushButton, t = v.frontRotaryEncoderDeflection;
+        const pb = p==='DREHGEBER_KURZ_GEDRUECKT'?1:p==='DREHGEBER_LANG_GEDRUECKT'?2:(Number(p)||0);
+        const dm = {NORD:1,OST:4,SUED:7,WEST:10};
+        const df = typeof t==='string' && /^(NORD|OST|SUED|WEST)_(KURZ|LANG)_GEDRUECKT$/.test(t)?dm[t.split('_')[0]]:(Number(t)||0);
         const L = this.ccuLast;
         this.ccuLast = { k, pb, df };
         if (pb === 15 && df === 15) return;              // no controller behind it
-        let d = L ? ((k - L.k + 32768) & 0xffff) - 32768 : 0;
+        let d = L && Number.isFinite(k) && Number.isFinite(L.k) ? ((k - L.k + 32768) & 0xffff) - 32768 : 0;
         if (Math.abs(d) > 64) d = 0;                     // a counter reset
         const down = (x) => x === 1 || x === 2;
         const press = down(pb) && !(L && down(L.pb));
@@ -354,6 +360,7 @@ class Display {
             this._focus(ring[i]);
             this._repaint();
         }
+        if (press && i < 0 && ring.length) { i=0; this._focus(ring[i]); }
         if (press && i >= 0) {
             const p = ring[i];
             if (p.tab != null) this._openTab(p.tab);
@@ -474,6 +481,9 @@ class Display {
         const logical = (q) => (r ? q : { i: q.i, x: (q.x - pl.ox) / pl.scale, y: (q.y - pl.oy) / pl.scale, w: q.w / pl.scale, h: q.h / pl.scale });
         this.tabs = (rects || []).map(logical);
         const W = pl.w, hx = HMI.left - pl.x, by = pl.h - this.barH();
+        if (this.own() && pl.immersive && !this.sheet) {
+            this.gpu.claim([{x:hx,y:0,w:W-hx,h:pl.h}].map(logical)); return;
+        }
         if (this.own()) {
             // header (tabs), page and the slim bar: the back column and the status corner stay the HMI's
             this.gpu.claim([{ x: hx, y: 0, w: this.headEnd - hx, h: this.headH() }, { x: hx, y: this.headH(), w: W - hx, h: pl.h - this.headH() }].filter(q => q.w > 0 && q.h > 0).map(logical));
@@ -596,6 +606,8 @@ class Display {
     _syncVisible() {
         if (!this.gpu) return;
         const on = this._shown();
+        if (!on) { this.ccuLast=null; this.ownDown=null; }
+        this._grab();
         if (!on && this.showTimer) { clearTimeout(this.showTimer); this.showTimer = null; }
         if (on && !this.gpu.visible) {
             // the HMI zooms / slides its page in when the screen opens: the picture shows once the page
