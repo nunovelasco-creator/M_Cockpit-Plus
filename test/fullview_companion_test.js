@@ -660,21 +660,21 @@ function testSimplifiedChineseLocaleAndPackage() {
   assert.ok(enBundleEntry && deBundleEntry, 'package must include en_US.json and de_DE.json');
   const enVals = Object.values(JSON.parse(enBundleEntry.toString('utf8')));
   const deVals = Object.values(JSON.parse(deBundleEntry.toString('utf8')));
-  assert.ok(enVals.includes('General') && enVals.includes('Cluster Nav & Speed Layout'), 'en_US RHMI StringBundle must contain English titles');
+  assert.ok(enVals.includes('General') && enVals.includes('Map & FullView') && enVals.includes('Position & Size Studio') && enVals.includes('M_Cockpit Plus'), 'en_US RHMI StringBundle must contain English titles');
   assert.ok(deVals.includes('General') && !deVals.includes('通用设置'), 'non-Chinese RHMI StringBundles must default to English, not Chinese');
 
   const zhBundleEntry = entries.get('package/rhmiData/variantGroups/Common/texts/zh_CN.json');
   assert.ok(zhBundleEntry, 'release package must include rhmiData/variantGroups/Common/texts/zh_CN.json');
   const bundleStrings = JSON.parse(zhBundleEntry.toString('utf8'));
   const vals = Object.values(bundleStrings);
-  assert.ok(vals.includes('通用设置') && vals.includes('地图模式与导航卡片设置'), 'RHMI StringBundle must contain Simplified Chinese titles');
+  assert.ok(vals.includes('通用设置') && vals.includes('全屏地图模式'), 'RHMI StringBundle must contain Simplified Chinese titles');
   assert.ok(Object.prototype.hasOwnProperty.call(bundleStrings, 'SID_CN_DYNAMIC_0000'), 'SID_CN_DYNAMIC pool must be pre-allocated');
 
   const twBundleEntry = entries.get('package/rhmiData/variantGroups/Common/texts/zh_TW.json');
   assert.ok(twBundleEntry, 'release package must also include rhmiData/variantGroups/Common/texts/zh_TW.json');
   const twBundleStrings = JSON.parse(twBundleEntry.toString('utf8'));
   const twVals = Object.values(twBundleStrings);
-  assert.ok(twVals.includes('通用設定') && twVals.includes('地圖模式與導航卡片設定'), 'zh_TW RHMI StringBundle must contain Traditional Chinese titles');
+  assert.ok(twVals.includes('通用設定') && twVals.includes('全螢幕地圖模式'), 'zh_TW RHMI StringBundle must contain Traditional Chinese titles');
 
   // Verify 100% of app.json UI strings have zh-CN AND zh-TW translations
   const zhDict = JSON.parse(fs.readFileSync(path.join(ROOT, 'vendor', 'cauliflowermossgrape-idrive7-apps', 'kit', 'runtime', 'locales', 'zh-CN.json'), 'utf8'));

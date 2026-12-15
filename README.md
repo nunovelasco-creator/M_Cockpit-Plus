@@ -1,6 +1,12 @@
-# M_Cockpit Plus — V1.1.0 (development candidate)
+# M_Cockpit Plus — V1.1.1 (development candidate)
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
+
+## V1.1.1 changes
+
+- Original 140 x 140 M-style instrument-cluster icon replaces the upstream icon in the BMW entry point and Store catalog. The package and catalog use the same PNG.
+- Updated release name and locale verification for the redesigned menus; retained all existing safety and renderer checks.
+- No runtime or signal changes in this maintenance revision.
 
 ## V1.1.0 changes
 
