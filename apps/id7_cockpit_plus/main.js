@@ -440,6 +440,7 @@ mgu.run({
             ui.checked('WIDGET_CHARGING', active);
         }
 
+        const { SIZE_TARGETS, stepSize } = require('./m_size_controls');
         const POS_TARGETS = {
             turn_card:      { label: 'Top-center iOS turn card', xKey: 'turnCardNudgeX',      yKey: 'turnCardNudgeY',     minX: -520, maxX: 520, minY: -18,  maxY: 500 },
             turn_card_text: { label: 'Turn card text offset',    xKey: 'turnCardTextOffsetX', yKey: 'turnCardNudgeY',     minX: -80,  maxX: 80,  minY: -18,  maxY: 500 },
@@ -452,7 +453,7 @@ mgu.run({
 
         function currentPosTarget() {
             const k = String(settings.get('posTarget') || 'turn_card');
-            return POS_TARGETS[k] || POS_TARGETS.turn_card;
+            return POS_TARGETS[k] || (SIZE_TARGETS[k] ? null : POS_TARGETS.turn_card);
         }
 
         function currentPosStep() {
@@ -463,6 +464,17 @@ mgu.run({
         function syncLayoutPosStatus() {
             const cfg = currentPosTarget();
             const step = currentPosStep();
+            const target = String(settings.get('posTarget') || 'turn_card');
+            const size = SIZE_TARGETS[target];
+            const val = size ? settings.get(size.key) : null;
+            setTwoRow('SIZE_STATUS', size ? size.label : 'Size not adjustable for this widget',
+                size ? String(val === undefined || val === null ? size.default : val) + ' | use + / -' : 'Position controls only');
+            ['BTN_SIZE_MINUS','BTN_SIZE_PLUS','BTN_SIZE_RESET'].forEach(id => ui.enabled(id, Boolean(size)));
+            ['BTN_POS_LEFT','BTN_POS_RIGHT','BTN_POS_UP','BTN_POS_DOWN','BTN_POS_RESET_ONE'].forEach(id => ui.enabled(id, Boolean(cfg)));
+            if (!cfg) {
+                setTwoRow('POS_STATUS', size ? size.label : 'Position unavailable', 'Size controls only');
+                return;
+            }
             const vx = Math.round(Number(settings.get(cfg.xKey)) || 0);
             const vy = Math.round(Number(settings.get(cfg.yKey)) || 0);
             const fmtSigned = (n) => (n > 0 ? ('+' + n) : String(n));
@@ -475,6 +487,7 @@ mgu.run({
 
         function nudgeSelectedPos(dx, dy) {
             const cfg = currentPosTarget();
+            if (!cfg) return;
             const step = currentPosStep();
             if (dx) {
                 const curX = Math.round(Number(settings.get(cfg.xKey)) || 0);
@@ -689,6 +702,9 @@ mgu.run({
                 'Right Widget (' + bcInfo + ')',
                 mdTrack
             );
+            const art = md.artworkDiag || {};
+            setTwoRow('DIAG_ARTWORK', 'Artwork: ' + (art.status || 'waiting'),
+                'Received: ' + (art.received || 0) + ' | Decoded: ' + (art.decoded || 0) + ' | Failed: ' + (art.failed || 0) + ' | ' + (art.format || '--'));
 
             const chg = t.charging || {};
             const chgKw = (typeof chg.chargeKw === 'number' && isFinite(chg.chargeKw)) ? (chg.chargeKw.toFixed(1) + ' kW') : '-- kW';
@@ -881,8 +897,23 @@ mgu.run({
             ['BTN_VITALS_MENU', 'VITALS_MENU'],
         ].forEach((pair) => ui.onClick(pair[0], () => ui.open(pair[1])));
 
+        // Explicit display mode changes: never claim two incompatible cluster slots.
+        ui.onClick('BTN_MEDIA_STOCK', () => {
+            settings.set('mapHostMode', 'native');
+            tick(Date.now(), true);
+        });
+        ui.onClick('BTN_MEDIA_FULLVIEW', () => {
+            settings.set('widgetMedia', true);
+            settings.set('mapHostMode', 'fullview_dials');
+            tick(Date.now(), true);
+        });
+        ui.onClick('BTN_MEDIA_REFRESH', () => {
+            if (hub.mediaTracker && typeof hub.mediaTracker.refresh === 'function') hub.mediaTracker.refresh();
+            tick(Date.now(), true);
+        });
+
         function openLayoutPos(targetKey) {
-            if (targetKey && POS_TARGETS[targetKey] && settings.get('posTarget') !== targetKey) {
+            if (targetKey && (POS_TARGETS[targetKey] || SIZE_TARGETS[targetKey]) && settings.get('posTarget') !== targetKey) {
                 settings.set('posTarget', targetKey);
             }
             layoutPosVisible = true;
@@ -902,12 +933,27 @@ mgu.run({
             openLayoutPos('hud_all');
         });
 
+        ui.onClick('BTN_SPEED_TO_POS', () => openLayoutPos('speed_overlay'));
+        ui.onClick('BTN_MAP_TO_POS', () => openLayoutPos('map_zoom'));
+        function changeSelectedSize(delta, reset) {
+            const cfg = SIZE_TARGETS[String(settings.get('posTarget') || 'turn_card')];
+            if (!cfg) return;
+            const next = reset ? cfg.default : stepSize(cfg, settings.get(cfg.key), delta);
+            if (cfg.key === 'mapBezelFeatherCustomPx') settings.set('mapBezelFeather', 'custom');
+            settings.set(cfg.key, next);
+            syncLayoutPosStatus();
+            tick(Date.now(), true);
+        }
+        ui.onClick('BTN_SIZE_MINUS', () => changeSelectedSize(-1, false));
+        ui.onClick('BTN_SIZE_PLUS', () => changeSelectedSize(1, false));
+        ui.onClick('BTN_SIZE_RESET', () => changeSelectedSize(0, true));
         ui.onClick('BTN_POS_LEFT', () => { nudgeSelectedPos(-1, 0); });
         ui.onClick('BTN_POS_RIGHT', () => { nudgeSelectedPos(1, 0); });
         ui.onClick('BTN_POS_UP', () => { nudgeSelectedPos(0, -1); });
         ui.onClick('BTN_POS_DOWN', () => { nudgeSelectedPos(0, 1); });
         ui.onClick('BTN_POS_RESET_ONE', () => {
             const cfg = currentPosTarget();
+            if (!cfg) return;
             settings.set(cfg.xKey, 0);
             settings.set(cfg.yKey, 0);
             syncLayoutPosStatus();

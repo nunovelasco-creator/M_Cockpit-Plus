@@ -1,8 +1,8 @@
 {
   "id": "id7_cockpit_plus",
   "title": "M_Cockpit Plus",
-  "description": "M_Cockpit Plus — independent BMW ID7 FullView cockpit, based on Cockpit+ v0.9.29; selectable M-style media card",
-  "version": "1.0.0",
+  "description": "M_Cockpit Plus — structured native menus, size and position controls, extended album art support",
+  "version": "1.1.0",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "idrive7-cockpit-plus",
@@ -274,6 +274,11 @@
       "repoLink": false,
       "items": [
         [
+          "header",
+          "MC_HEAD_MAIN",
+          "M COCKPIT | CONTROL CENTRE"
+        ],
+        [
           "tworow",
           "STATUS_SUMMARY",
           "M_Cockpit Plus Status"
@@ -306,6 +311,11 @@
       "title": "General",
       "repoLink": true,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_GENERAL",
+          "SYSTEM / DISPLAY"
+        ],
         "enabled",
         "displayTarget",
         "uiLanguage",
@@ -331,6 +341,11 @@
       "title": "Units & Thresholds",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_UNITS",
+          "MEASUREMENT / WARNING LIMITS"
+        ],
         "tempUnit",
         "fuelEffUnit",
         "evEffUnit",
@@ -347,6 +362,11 @@
       "title": "Smart Alert Previews",
       "repoLink": false,
       "items": [
+        [
+          "header",
+          "MC_HEAD_ALERTS",
+          "TEST / PREVIEW ONLY"
+        ],
         [
           "tworow",
           "ALERT_PREVIEW_STATUS",
@@ -401,6 +421,11 @@
       "repoLink": false,
       "settings": [
         [
+          "header",
+          "MC_HEAD_CLUSTER",
+          "DKOMBI / PERSONALIZATION"
+        ],
+        [
           "button",
           "BTN_COCKPIT_NAV",
           "01 | Map & FullView"
@@ -433,7 +458,7 @@
         [
           "button",
           "BTN_LAYOUT_POS",
-          "07 | Widget position studio"
+          "07 | Position & size (+ / -)"
         ],
         [
           "checkbox",
@@ -448,10 +473,20 @@
       "title": "Map & FullView",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_COCKPIT_NAV",
+          "MAP / FULLVIEW"
+        ],
         "mapHostMode",
         "nativeMapZoom",
         "mapBezelFeather",
-        "mapBezelFeatherCustomPx"
+        "mapBezelFeatherCustomPx",
+        [
+          "button",
+          "BTN_MAP_TO_POS",
+          "Map zoom & fade (+ / -)"
+        ]
       ]
     },
     {
@@ -460,6 +495,11 @@
       "title": "Navigation & ETA",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_NAV_GUIDE",
+          "ROUTE / GUIDANCE & ARRIVAL"
+        ],
         "clusterTurnCard",
         "turnCardTriggerM",
         "turnCardAlign",
@@ -482,11 +522,21 @@
       "title": "Speedometer",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_SPEED_MENU",
+          "INSTRUMENT / SPEED"
+        ],
         "clusterSpeedOverlay",
         "speedDisplayOffset",
         "speedFontStyle",
         "speedScale",
-        "speedPlate"
+        "speedPlate",
+        [
+          "button",
+          "BTN_SPEED_TO_POS",
+          "Position & size (+ / -)"
+        ]
       ]
     },
     {
@@ -495,10 +545,40 @@
       "title": "Multimedia & album art",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_MEDIA_MENU",
+          "MEDIA / ALBUM ART"
+        ],
         "widgetMedia",
         "mediaMStyle",
         "mediaBackdrop",
-        "mediaShowAlbum"
+        "mediaShowAlbum",
+        [
+          "header",
+          "MC_HEAD_MEDIA_RECOVERY",
+          "ARTWORK / RECOVERY"
+        ],
+        [
+          "button",
+          "BTN_MEDIA_REFRESH",
+          "Refresh media metadata & cover"
+        ],
+        [
+          "header",
+          "MC_HEAD_MEDIA_OEM",
+          "FACTORY CARD / MAP MODE"
+        ],
+        [
+          "button",
+          "BTN_MEDIA_STOCK",
+          "BMW original card + native map"
+        ],
+        [
+          "button",
+          "BTN_MEDIA_FULLVIEW",
+          "FullView + M multimedia card"
+        ]
       ]
     },
     {
@@ -507,6 +587,11 @@
       "title": "BC cards & vehicle health",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_TRIP_MENU",
+          "BC / TRIP & TYRES"
+        ],
         "widgetTrip",
         "widgetTpms"
       ]
@@ -517,6 +602,11 @@
       "title": "Instruments & vehicle data",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_VITALS_MENU",
+          "INSTRUMENTS / VEHICLE DATA"
+        ],
         "belowSpeedLine1",
         "belowSpeedLine2",
         "belowSpeedPlate",
@@ -532,35 +622,80 @@
     {
       "name": "LAYOUT_POS",
       "kind": "menu",
-      "title": "Widget Position Studio",
+      "title": "Position & Size Studio",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_LAYOUT_POS",
+          "LAYOUT / POSITION & SIZE"
+        ],
         "posTarget",
         "posStep",
         [
           "tworow",
           "POS_STATUS",
-          "Selected Widget Position"
+          "Selected widget / current position"
+        ],
+        [
+          "header",
+          "MC_HEAD_HORIZONTAL",
+          "HORIZONTAL / X"
         ],
         [
           "button",
           "BTN_POS_LEFT",
-          "Move Left (-X)"
+          "- X | Move left"
         ],
         [
           "button",
           "BTN_POS_RIGHT",
-          "Move Right (+X)"
+          "+ X | Move right"
+        ],
+        [
+          "header",
+          "MC_HEAD_VERTICAL",
+          "VERTICAL / Y"
         ],
         [
           "button",
           "BTN_POS_UP",
-          "Move Up (-Y)"
+          "- Y | Move up"
         ],
         [
           "button",
           "BTN_POS_DOWN",
-          "Move Down (+Y)"
+          "+ Y | Move down"
+        ],
+        [
+          "header",
+          "MC_HEAD_SIZING",
+          "SIZE / SCALE"
+        ],
+        [
+          "tworow",
+          "SIZE_STATUS",
+          "Selected widget size"
+        ],
+        [
+          "button",
+          "BTN_SIZE_MINUS",
+          "- | Decrease size"
+        ],
+        [
+          "button",
+          "BTN_SIZE_PLUS",
+          "+ | Increase size"
+        ],
+        [
+          "button",
+          "BTN_SIZE_RESET",
+          "Reset selected size"
+        ],
+        [
+          "header",
+          "MC_HEAD_RESET",
+          "RESET / POSITION"
         ],
         [
           "button",
@@ -580,6 +715,11 @@
       "title": "HUD",
       "repoLink": false,
       "settings": [
+        [
+          "header",
+          "MC_HEAD_HUD",
+          "HEAD-UP DISPLAY / OPTIONS"
+        ],
         "hudNavMode",
         "hudHeadway",
         "hudLine1",
@@ -598,6 +738,11 @@
       "title": "Live Telemetry & Diagnostics",
       "repoLink": false,
       "items": [
+        [
+          "header",
+          "MC_HEAD_DIAG",
+          "SYSTEM / LIVE DIAGNOSTICS"
+        ],
         [
           "button",
           "BTN_READ_NOW",
@@ -627,6 +772,11 @@
           "tworow",
           "DIAG_MEDIA",
           "Right Widget (Media & BC Button)"
+        ],
+        [
+          "tworow",
+          "DIAG_ARTWORK",
+          "Album art acquisition"
         ],
         [
           "tworow",
@@ -1389,7 +1539,7 @@
     },
     {
       "key": "mapHostMode",
-      "label": "Full-screen CarPlay map host",
+      "label": "Map & BMW card mode",
       "type": "choice",
       "default": "fullview_dials",
       "reset": 5,
@@ -1404,7 +1554,7 @@
         ],
         [
           "native",
-          "Pure Stock Map (0x100 native dials & stock BC)"
+          "Original BMW card + native map"
         ]
       ]
     },
@@ -1973,6 +2123,14 @@
         [
           "hud_all",
           "HUD telemetry & nav"
+        ],
+        [
+          "map_zoom",
+          "Native map zoom (not FullView)"
+        ],
+        [
+          "map_fade",
+          "FullView edge fade width"
         ]
       ]
     },

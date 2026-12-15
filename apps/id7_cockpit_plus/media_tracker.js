@@ -207,7 +207,15 @@ function parseMediaPlayerMetadata(meta) {
     const a = cleanMediaText(meta.artist || meta.series || meta.performer || '', 80);
     if (!t && !a) return null;
     if (!a && isNoSourcePlaceholder(t)) return null;
-    return { title: t || a, artist: t ? a : '', album: cleanMediaText(meta.album || '', 80), coverFile: '', coverBytes: null, explicitTitle: Boolean(t) };
+    const candidates = [meta.coverArt, meta.artwork, meta.cover, meta.thumbnail, meta.image, meta.coverBytes, meta.coverFile, meta.coverArtUri, meta.artworkUri, meta.imageUri];
+    let coverBytes = null, coverFile = '';
+    for (let i = 0; i < candidates.length; i++) {
+        const value = candidates[i], bytes = toBytesBuffer(value);
+        if (!coverBytes && bytes && hasImageMagic(bytes)) coverBytes = bytes;
+        const uri = typeof value === 'string' ? value : (isObj(value) ? (value.filePath || value.uri || value.path || '') : '');
+        if (!coverFile && typeof uri === 'string' && /^(?:file:\/\/(?:localhost)?)?\//i.test(uri)) coverFile = uri;
+    }
+    return { title: t || a, artist: t ? a : '', album: cleanMediaText(meta.album || '', 80), coverFile, coverBytes, explicitTitle: Boolean(t) };
 }
 
 function parseHmiPlayerMetadata(v) {
@@ -468,26 +476,35 @@ function parseTimeStruct(v) {
     };
 }
 
-function toBytesBuffer(raw) {
-    if (!raw) return null;
-    if (Buffer.isBuffer(raw)) return raw;
-    if (raw instanceof Uint8Array) return Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength);
+function toBytesBuffer(raw, depth) {
+    const d = depth || 0;
+    if (!raw || d > 5) return null;
+    if (Buffer.isBuffer(raw)) return raw.length <= MAX_BYTES ? raw : null;
+    if (raw instanceof Uint8Array) return raw.byteLength <= MAX_BYTES ? Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength) : null;
     if (typeof ArrayBuffer !== 'undefined') {
-        if (ArrayBuffer.isView(raw)) return Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength);
-        if (raw instanceof ArrayBuffer) return Buffer.from(raw);
+        if (ArrayBuffer.isView(raw)) return raw.byteLength <= MAX_BYTES ? Buffer.from(raw.buffer, raw.byteOffset, raw.byteLength) : null;
+        if (raw instanceof ArrayBuffer) return raw.byteLength <= MAX_BYTES ? Buffer.from(raw) : null;
     }
-    if (Array.isArray(raw) && raw.length > 0) return Buffer.from(raw);
-    if (typeof raw === 'string' && raw.length > 64) {
-        const s = raw.trim();
+    if (Array.isArray(raw)) {
+        if (!raw.length || raw.length > MAX_BYTES || raw.some(v => !Number.isInteger(v) || v < 0 || v > 255)) return null;
+        return Buffer.from(raw);
+    }
+    if (typeof raw === 'string' && raw.length > 64 && raw.length < MAX_BYTES * 2) {
+        const s = raw.trim().replace(/^data:image\/(?:jpeg|jpg|png);base64,/i, '').replace(/\s/g,'');
         if (/^(?:\/9j\/|iVBOR)/.test(s)) {
-            try { return Buffer.from(s, 'base64'); } catch (e) { return null; }
+            try { const buf=Buffer.from(s,'base64'); return buf.length <= MAX_BYTES ? buf : null; } catch (e) { return null; }
         }
         return null;
     }
     if (isObj(raw)) {
-        if (raw.type === 'Buffer' && Array.isArray(raw.data) && raw.data.length > 0) return Buffer.from(raw.data);
-        const nested = raw.data || raw.bytes || raw.byteBufferValue || raw.binaryValue;
-        if (nested && nested !== raw) return toBytesBuffer(nested);
+        const keys=['data','bytes','byteBufferValue','binaryValue','coverArt','imageData','picture','image','base64','value'];
+        for (let i=0;i<keys.length;i++) {
+            const nested=raw[keys[i]];
+            if (nested && nested !== raw) {
+                const b=toBytesBuffer(nested,d+1);
+                if (b) return b;
+            }
+        }
     }
     return null;
 }
@@ -550,6 +567,7 @@ class MediaTracker {
         this._hmiProgStallSince = 0;
         this.cover = null; // { w, h, d, accent, id }
         this.coverRev = 0;
+        this.artworkDiag = {status:'waiting',received:0,decoded:0,failed:0,format:''};
         this.coverCache = []; // [{ key, cover }] (keyed strictly by image byte FNV-1a hash!)
         this._coverUpdatedAt = 0;
         this._coverClearAt = 0;
@@ -707,12 +725,15 @@ class MediaTracker {
         if (!buf || buf.length < 16 || buf.length > MAX_BYTES || !hasImageMagic(buf)) return false;
         // Key by FNV-1a byte hash + length so Int64 coverArtId objects or reused IDs NEVER collide!
         const key = fnv1aHex(buf);
-        this._coverClearAt = 0;
-        this._coverPending = false;
-        this._cancelCoverTimers();
-        this._coverUpdatedAt = Date.now();
+        this.artworkDiag.received++;
+        this.artworkDiag.status = 'received';
+        this.artworkDiag.format = buf[0] === 0xff ? 'JPEG' : 'PNG';
         const cached = this._cacheGet(key);
         if (cached) {
+            ++this._decodeSeq;
+            if (this._decodeTimer) { clearTimeout(this._decodeTimer); this._decodeTimer=null; }
+            this._coverClearAt=0; this._coverPending=false; this._cancelCoverTimers(); this._coverUpdatedAt=Date.now();
+            this.artworkDiag.status='cache OK'; this.artworkDiag.decoded++;
             const changed = this.cover !== cached;
             this.cover = cached;
             if (changed) {
@@ -729,8 +750,17 @@ class MediaTracker {
         const runDecode = () => {
             this._decodeTimer = null;
             if (this._stopped || seq !== this._decodeSeq) return false;
-            const thumb = decodeCoverThumb(buf, COVER_SIDE);
-            if (!thumb) return false;
+            let thumb = null;
+            try { thumb = decodeCoverThumb(buf, COVER_SIDE); } catch (e) { /* invalid image */ }
+            if (!thumb) {
+                this.artworkDiag.failed++;
+                this.artworkDiag.status='decode failed';
+                this._coverPending=true;
+                return false;
+            }
+            this._cancelCoverTimers();
+            this.artworkDiag.decoded++;
+            this.artworkDiag.status='decoded';
             thumb.id = key;
             this._cachePut(key, thumb);
             this.cover = thumb;
@@ -1609,6 +1639,7 @@ class MediaTracker {
             remainSec: prog ? prog.remainSec : null,
             frac: prog ? prog.frac : null,
             cover: active ? this.cover : null,
+            artworkDiag: Object.assign({}, this.artworkDiag),
             coverRev: this.coverRev,
             trackSinceMs: this.trackSinceMs || now,
             titleSinceMs: this.titleSinceMs || this.trackSinceMs || now,
