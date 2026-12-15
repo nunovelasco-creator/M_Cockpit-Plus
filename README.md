@@ -1,6 +1,12 @@
-# M_Cockpit Plus — V1.2.1 (development candidate)
+# M_Cockpit Plus — V1.2.2 (development candidate)
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
+
+## V1.2.2 changes
+
+- Accept complete HMI album-art bytes and signed byte arrays, decode numeric-string metadata keys, and handle additional binary union fields.
+- Retry artwork from the already-selected player metadata as well as HMI, with track identity validation. No new SOME/IP interfaces, network image lookups, or external data collection.
+- Diagnostic counters distinguish empty responses, read errors, received images and decoding failure. Actual source availability on the vehicle remains to be validated.
 
 ## V1.2.1 changes
 

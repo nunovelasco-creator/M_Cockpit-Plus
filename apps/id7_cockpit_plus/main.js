@@ -719,7 +719,7 @@ mgu.run({
             );
             const art = md.artworkDiag || {};
             setTwoRow('DIAG_ARTWORK', 'Artwork: ' + (art.status || 'waiting'),
-                'Received: ' + (art.received || 0) + ' | Decoded: ' + (art.decoded || 0) + ' | Failed: ' + (art.failed || 0) + ' | ' + (art.format || '--'));
+                'Rx:' + (art.events || 0) + ' Empty:' + (art.empty || 0) + ' Read:' + (art.queries || 0) + ' Err:' + (art.errors || 0) + ' | Img:' + (art.received || 0) + ' OK:' + (art.decoded || 0) + ' Fail:' + (art.failed || 0) + ' | ' + (art.format || '--') + ' ' + (art.bytes || 0) + 'B ' + (art.source || ''));
 
             const chg = t.charging || {};
             const chgKw = (typeof chg.chargeKw === 'number' && isFinite(chg.chargeKw)) ? (chg.chargeKw.toFixed(1) + ' kW') : '-- kW';

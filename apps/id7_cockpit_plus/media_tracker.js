@@ -183,7 +183,7 @@ function parseMediaPlayerMetadata(meta) {
             if (!isObj(e) || e.key === undefined) continue;
             let k = e.key;
             if (isObj(k)) k = k.name !== undefined ? k.name : k.value;
-            k = typeof k === 'number' ? META_KEYS[k] : String(k).toUpperCase();
+            k = (typeof k === 'number' || (typeof k === 'string' && /^\d+$/.test(k))) ? META_KEYS[Number(k)] : String(k).toUpperCase();
             if (k && /COVER|ARTWORK|THUMB|IMAGE/i.test(k)) {
                 const rawBytes = toBytesBuffer(e.value) ||
                     (isObj(e.value) ? toBytesBuffer(e.value.byteBufferValue || e.value.binaryValue || e.value.bytes || e.value.data) : null);
@@ -486,7 +486,7 @@ function toBytesBuffer(raw, depth) {
         if (raw instanceof ArrayBuffer) return raw.byteLength <= MAX_BYTES ? Buffer.from(raw) : null;
     }
     if (Array.isArray(raw)) {
-        if (!raw.length || raw.length > MAX_BYTES || raw.some(v => !Number.isInteger(v) || v < 0 || v > 255)) return null;
+        if (!raw.length || raw.length > MAX_BYTES || raw.some(v => !Number.isInteger(v) || v < -128 || v > 255)) return null;
         return Buffer.from(raw);
     }
     if (typeof raw === 'string' && raw.length > 64 && raw.length < MAX_BYTES * 2) {
@@ -567,7 +567,7 @@ class MediaTracker {
         this._hmiProgStallSince = 0;
         this.cover = null; // { w, h, d, accent, id }
         this.coverRev = 0;
-        this.artworkDiag = {status:'waiting',received:0,decoded:0,failed:0,format:''};
+        this.artworkDiag = {status:'waiting',received:0,decoded:0,failed:0,format:'',events:0,empty:0,queries:0,errors:0,source:'',bytes:0};
         this.coverCache = []; // [{ key, cover }] (keyed strictly by image byte FNV-1a hash!)
         this._coverUpdatedAt = 0;
         this._coverClearAt = 0;
@@ -722,7 +722,13 @@ class MediaTracker {
     }
 
     _applyCoverBytes(_hintKey, buf, syncDecode) {
-        if (!buf || buf.length < 16 || buf.length > MAX_BYTES || !hasImageMagic(buf)) return false;
+        if (!buf || buf.length < 16 || buf.length > MAX_BYTES || !hasImageMagic(buf)) {
+            this.artworkDiag.status='invalid image bytes';
+            this.artworkDiag.failed++;
+            return false;
+        }
+        this.artworkDiag.source=String(_hintKey || '').split(':')[0];
+        this.artworkDiag.bytes=buf.length;
         // Key by FNV-1a byte hash + length so Int64 coverArtId objects or reused IDs NEVER collide!
         const key = fnv1aHex(buf);
         this.artworkDiag.received++;
@@ -827,11 +833,31 @@ class MediaTracker {
     }
 
     _queryCoverArtNow() {
+        if (this._stopped) return;
+        const requestedAt = this._lastTrackChangeAt;
+        const current = () => !this._stopped && this._lastTrackChangeAt === requestedAt;
         const px = this._hmiSub && this._hmiSub.proxy;
         if (px && typeof px.getValue === 'function') {
+            this.artworkDiag.queries++;
             px.getValue('coverArt', 2500).then((v) => {
-                if (!this._stopped && v) this.feedHmiCoverArt(v, false, true);
-            }).catch(() => {});
+                if (current()) this.feedHmiCoverArt(v, false, true);
+            }).catch(() => { if(current()) this.artworkDiag.errors++; });
+        }
+        // Read only the already-selected media player's metadata; never guess an
+        // instance or request a new service. Do not mix art from inactive sources.
+        const active=this._pickActiveMp();
+        const entry=active && this._mpSubs.find(e=>e.inst===active.inst);
+        const mpx=entry && entry.sub && entry.sub.proxy;
+        if (mpx && typeof mpx.getValue==='function') {
+            this.artworkDiag.queries++;
+            const identity=active.meta && (active.meta.title+'|'+active.meta.artist);
+            mpx.getValue('currentItemMetadata',2500).then(v=>{
+                if(!current() || !identity || this._activeMpInst!==active.inst) return;
+                const m=parseMediaPlayerMetadata(v);
+                if(!m || m.title+'|'+m.artist!==identity) return;
+                if(m.coverBytes && hasImageMagic(m.coverBytes)) this._applyCoverBytes('mp:'+active.inst,m.coverBytes,false);
+                else if(m.coverFile && (!this.cover || this._coverPending)) this._loadCoverFile(m.coverFile,false);
+            }).catch(()=>{if(current())this.artworkDiag.errors++;});
         }
     }
 
@@ -878,6 +904,7 @@ class MediaTracker {
             this._coverFileRetryTimer = null;
         }
         const onFail = () => {
+            if (!this.cover && fseq === this._coverFileSeq) { this.artworkDiag.status='cover file unavailable'; this.artworkDiag.errors++; }
             if (!allowRetry || this._stopped || fseq !== this._coverFileSeq) return;
             this._scheduleCoverRefetch();
             this._coverFileRetryTimer = setTimeout(() => {
@@ -914,6 +941,7 @@ class MediaTracker {
                 });
             });
         };
+        this.artworkDiag.status='reading cover file';
         tryReadPath(filePath, true);
     }
 
@@ -1105,9 +1133,23 @@ class MediaTracker {
     }
 
     feedHmiCoverArt(v, syncDecode, fromPoll) {
-        if (!isObj(v)) return false;
+        this.artworkDiag.events++;
+        // Native bindings can return a complete byte array rather than the
+        // CoverArt struct. Only accept it when an image signature is present.
+        if (Buffer.isBuffer(v) || Array.isArray(v) || typeof v==='string' || (typeof ArrayBuffer!=='undefined' && (v instanceof ArrayBuffer || ArrayBuffer.isView(v)))) {
+            const direct=toBytesBuffer(v);
+            if(direct && hasImageMagic(direct)) return this._applyCoverBytes('hmi-direct',direct,Boolean(syncDecode));
+            this.artworkDiag.empty++;
+            if(!this.cover) this.artworkDiag.status='no image in direct response';
+            return false;
+        }
+        if (!isObj(v)) {
+            this.artworkDiag.empty++;
+            if(!this.cover) this.artworkDiag.status='empty response';
+            return false;
+        }
         if (v.sink === 1 || v.sink === 2 || v.sink === 'FOND_LEFT' || v.sink === 'FOND_RIGHT') return false;
-        const chunk = toBytesBuffer(v.coverArt || v.data || v.image || v.bytes || v.imageData || v.binaryData || v.picture);
+        const chunk = toBytesBuffer(v.coverArt || v.data || v.image || v.bytes || v.imageData || v.binaryData || v.picture || v.byteBufferValue || v.binaryValue || v.value);
         const uriStr = (typeof v.filePath === 'string' && v.filePath.trim()) ||
             (typeof v.coverArtUri === 'string' && v.coverArtUri.trim()) ||
             (typeof v.uri === 'string' && v.uri.trim()) ||
@@ -1127,6 +1169,8 @@ class MediaTracker {
         const offset = typeof v.offset === 'number' && isFinite(v.offset) && v.offset >= 0 ? v.offset : 0;
 
         if (!chunk || chunk.length === 0 || totalSize <= 0) {
+            this.artworkDiag.empty++;
+            if(!this.cover) this.artworkDiag.status='no image in HMI response';
             if (fromPoll) return false;
             if (totalSize === 0) {
                 this._chunkState = null;
@@ -1156,7 +1200,7 @@ class MediaTracker {
             clearTimeout(this._hmiEmptyRefetchTimer);
             this._hmiEmptyRefetchTimer = null;
         }
-        if (totalSize > MAX_BYTES) return false;
+        if (totalSize > MAX_BYTES) { this.artworkDiag.status='image exceeds 2 MiB limit'; this.artworkDiag.failed++; return false; }
 
         if (offset === 0 && chunk.length >= totalSize) {
             this._chunkState = null;
@@ -1176,6 +1220,7 @@ class MediaTracker {
             return false;
         }
         const st = this._chunkState;
+        this.artworkDiag.status='receiving image chunks';
         const copyLen = Math.max(0, Math.min(chunk.length, st.totalSize - offset));
         if (copyLen > 0) {
             chunk.copy(st.buf, offset, 0, copyLen);
