@@ -872,6 +872,15 @@ mgu.run({
             ui.open('COCKPIT_NAV');
         });
 
+        // M_Cockpit Plus: categorized navigation, existing settings and IDs preserved.
+        [
+            ['BTN_NAV_GUIDE', 'NAV_GUIDE'],
+            ['BTN_SPEED_MENU', 'SPEED_MENU'],
+            ['BTN_MEDIA_MENU', 'MEDIA_MENU'],
+            ['BTN_TRIP_MENU', 'TRIP_MENU'],
+            ['BTN_VITALS_MENU', 'VITALS_MENU'],
+        ].forEach((pair) => ui.onClick(pair[0], () => ui.open(pair[1])));
+
         function openLayoutPos(targetKey) {
             if (targetKey && POS_TARGETS[targetKey] && settings.get('posTarget') !== targetKey) {
                 settings.set('posTarget', targetKey);

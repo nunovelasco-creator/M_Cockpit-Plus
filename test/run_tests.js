@@ -892,18 +892,35 @@ function inBox(x, y, box) {
             assert(hu.stack.includes('CLUSTER'), 'TAB_CLUSTER must open CLUSTER page');
             assert(!Object.values(clusterCont.components).some((c) => c.name === 'SET_CLUSTERSLOTMODE'), 'clusterSlotMode must be removed from UI');
             assert(!Object.values(clusterCont.components).some((c) => c.name === 'SET_CLUSTERPROFILE'), 'clusterProfile must be removed from UI');
+            for (const pair of [['BTN_COCKPIT_NAV','COCKPIT_NAV'],['BTN_NAV_GUIDE','NAV_GUIDE'],['BTN_SPEED_MENU','SPEED_MENU'],['BTN_MEDIA_MENU','MEDIA_MENU'],['BTN_TRIP_MENU','TRIP_MENU'],['BTN_VITALS_MENU','VITALS_MENU']]) {
+                hu.ui.comp(pair[0]).emit('action', {});
+                await wait(15);
+                assert(hu.stack.includes(pair[1]), pair[0] + ' must open ' + pair[1]);
+                hu.ui.comp('TAB_CLUSTER').emit('action', {});
+                await wait(15);
+            }
+            hu.ui.comp('BTN_VITALS_MENU').emit('action', {});
+            await wait(15);
             hu.ui.comp('SET_CORNERRIGHTDISPLAY').emit('action', { row: 2 }); // 'batt'
             await wait(15);
             assert.strictEqual(hu.settings.get('cornerRightDisplay'), 'batt');
             hu.ui.comp('SET_CORNERRIGHTDISPLAY').emit('action', { row: 0 }); // 'auto' -> soc
             await wait(15);
             assert.strictEqual(hu.settings.get('cornerRightDisplay'), 'auto');
+            hu.ui.comp('TAB_CLUSTER').emit('action', {});
+            await wait(15);
+            hu.ui.comp('BTN_TRIP_MENU').emit('action', {});
+            await wait(15);
             hu.ui.comp('SET_WIDGETTRIP').emit('action', {});
             await wait(15);
             assert.strictEqual(hu.settings.get('widgetTrip'), false);
             hu.ui.comp('SET_WIDGETTRIP').emit('action', {});
             await wait(15);
             assert.strictEqual(hu.settings.get('widgetTrip'), true);
+            hu.ui.comp('TAB_CLUSTER').emit('action', {});
+            await wait(15);
+            hu.ui.comp('BTN_MEDIA_MENU').emit('action', {});
+            await wait(15);
             hu.ui.comp('SET_WIDGETMEDIA').emit('action', {});
             await wait(15);
             assert.strictEqual(hu.settings.get('widgetMedia'), false);
@@ -922,6 +939,8 @@ function inBox(x, y, box) {
                     }
                 });
             });
+            hu.ui.comp('TAB_CLUSTER').emit('action', {});
+            await wait(15);
             hu.ui.comp('BTN_LAYOUT_POS').emit('action', {});
             await wait(20);
             assert(hu.stack.includes('LAYOUT_POS'), 'BTN_LAYOUT_POS must open LAYOUT_POS studio');

@@ -308,13 +308,13 @@
       "settings": [
         "enabled",
         "displayTarget",
-        "vehicle",
         "uiLanguage",
+        "vehicle",
         "unitSystem",
         [
           "button",
           "BTN_UNITS_MENU",
-          "Fine-tune units & oil threshold..."
+          "Units & warning thresholds..."
         ],
         "smartAlerts",
         [
@@ -403,24 +403,120 @@
         [
           "button",
           "BTN_COCKPIT_NAV",
-          "FullView map, nav cards & speed..."
+          "01 | Map & FullView"
+        ],
+        [
+          "button",
+          "BTN_NAV_GUIDE",
+          "02 | Navigation instructions & ETA"
+        ],
+        [
+          "button",
+          "BTN_SPEED_MENU",
+          "03 | Speedometer"
+        ],
+        [
+          "button",
+          "BTN_MEDIA_MENU",
+          "04 | Multimedia & album art"
+        ],
+        [
+          "button",
+          "BTN_TRIP_MENU",
+          "05 | BC cards & vehicle health"
+        ],
+        [
+          "button",
+          "BTN_VITALS_MENU",
+          "06 | Instruments & vehicle data"
         ],
         [
           "button",
           "BTN_LAYOUT_POS",
-          "Adjust widget positions (free X/Y)..."
+          "07 | Widget position studio"
         ],
-        "widgetMedia",
-        "mediaBackdrop",
-        "mediaMStyle",
-        "mediaShowAlbum",
-        "widgetTrip",
-        "widgetTpms",
         [
           "checkbox",
           "WIDGET_CHARGING",
-          "Right widget: Charging finish time (auto)"
-        ],
+          "Charging finish time (automatic)"
+        ]
+      ]
+    },
+    {
+      "name": "COCKPIT_NAV",
+      "kind": "menu",
+      "title": "Map & FullView",
+      "repoLink": false,
+      "settings": [
+        "mapHostMode",
+        "nativeMapZoom",
+        "mapBezelFeather",
+        "mapBezelFeatherCustomPx"
+      ]
+    },
+    {
+      "name": "NAV_GUIDE",
+      "kind": "menu",
+      "title": "Navigation & ETA",
+      "repoLink": false,
+      "settings": [
+        "clusterTurnCard",
+        "turnCardTriggerM",
+        "turnCardAlign",
+        "turnCardScale",
+        "turnCardTextOffsetX",
+        "turnCardPlate",
+        "clusterEtaPill",
+        "etaPillScale",
+        "etaPillPlate",
+        [
+          "button",
+          "BTN_NAV_TO_POS",
+          "Adjust widget positions (free X/Y)..."
+        ]
+      ]
+    },
+    {
+      "name": "SPEED_MENU",
+      "kind": "menu",
+      "title": "Speedometer",
+      "repoLink": false,
+      "settings": [
+        "clusterSpeedOverlay",
+        "speedDisplayOffset",
+        "speedFontStyle",
+        "speedScale",
+        "speedPlate"
+      ]
+    },
+    {
+      "name": "MEDIA_MENU",
+      "kind": "menu",
+      "title": "Multimedia & album art",
+      "repoLink": false,
+      "settings": [
+        "widgetMedia",
+        "mediaMStyle",
+        "mediaBackdrop",
+        "mediaShowAlbum"
+      ]
+    },
+    {
+      "name": "TRIP_MENU",
+      "kind": "menu",
+      "title": "BC cards & vehicle health",
+      "repoLink": false,
+      "settings": [
+        "widgetTrip",
+        "widgetTpms"
+      ]
+    },
+    {
+      "name": "VITALS_MENU",
+      "kind": "menu",
+      "title": "Instruments & vehicle data",
+      "repoLink": false,
+      "settings": [
         "belowSpeedLine1",
         "belowSpeedLine2",
         "belowSpeedPlate",
@@ -431,37 +527,6 @@
         "cornerRightDisplay",
         "hvSocGauge",
         "iceChargeBar"
-      ]
-    },
-    {
-      "name": "COCKPIT_NAV",
-      "kind": "menu",
-      "title": "Cluster Nav & Speed Layout",
-      "repoLink": false,
-      "settings": [
-        "mapHostMode",
-        "nativeMapZoom",
-        "mapBezelFeather",
-        "mapBezelFeatherCustomPx",
-        "clusterTurnCard",
-        "turnCardTriggerM",
-        "turnCardAlign",
-        "turnCardScale",
-        "turnCardTextOffsetX",
-        "turnCardPlate",
-        "clusterEtaPill",
-        "etaPillScale",
-        "etaPillPlate",
-        "clusterSpeedOverlay",
-        "speedDisplayOffset",
-        "speedFontStyle",
-        "speedScale",
-        "speedPlate",
-        [
-          "button",
-          "BTN_NAV_TO_POS",
-          "Adjust widget positions (free X/Y)..."
-        ]
       ]
     },
     {

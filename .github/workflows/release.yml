@@ -67,6 +67,8 @@ jobs:
         run: |
           node test/run_tests.js
           node test/fullview_companion_test.js
+          node test/m_media_style_test.js
+          node test/menu_structure_test.js
 
       - name: Set up Rust toolchain (for waze-on-cluster daemon tests)
         run: |

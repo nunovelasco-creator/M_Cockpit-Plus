@@ -3,6 +3,8 @@ name: CI
 on:
   workflow_dispatch:
   pull_request:
+  push:
+    branches: [main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -34,6 +36,8 @@ jobs:
         run: |
           node test/run_tests.js
           node test/fullview_companion_test.js
+          node test/m_media_style_test.js
+          node test/menu_structure_test.js
 
       - name: Dry-run no-SDK release build & catalog check
         run: |

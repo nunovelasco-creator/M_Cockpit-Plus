@@ -5,7 +5,7 @@
   "description": "M_Cockpit Plus — independent design fork of Cockpit+ v0.9.29",
   "license": "GPL-3.0-only",
   "scripts": {
-    "test": "node test/run_tests.js && node test/fullview_companion_test.js && node test/m_media_style_test.js",
+    "test": "node test/run_tests.js && node test/fullview_companion_test.js && node test/m_media_style_test.js && node test/menu_structure_test.js",
     "bench": "node bench/server.js",
     "build:stub": "python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk id7_cockpit_plus",
     "build:release": "python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --language en --omit-sdk id7_cockpit_plus"
