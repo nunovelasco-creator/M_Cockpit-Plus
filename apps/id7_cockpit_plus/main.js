@@ -392,6 +392,7 @@ mgu.run({
         const lastRowCache = Object.create(null);
         const premiumRows = Object.create(null);
         const premiumActions = Object.create(null);
+        const premiumEnabled = Object.create(null);
         let premium = null;
         let premiumDispatch = false;
         // The native fallback and canvas share exactly the same handlers and settings.
@@ -483,8 +484,8 @@ mgu.run({
             const val = size ? settings.get(size.key) : null;
             setTwoRow('SIZE_STATUS', size ? size.label : 'Size not adjustable for this widget',
                 size ? String(val === undefined || val === null ? size.default : val) + ' | use + / -' : 'Position controls only');
-            ['BTN_SIZE_MINUS','BTN_SIZE_PLUS','BTN_SIZE_RESET'].forEach(id => ui.enabled(id, Boolean(size)));
-            ['BTN_POS_LEFT','BTN_POS_RIGHT','BTN_POS_UP','BTN_POS_DOWN','BTN_POS_RESET_ONE'].forEach(id => ui.enabled(id, Boolean(cfg)));
+            ['BTN_SIZE_MINUS','BTN_SIZE_PLUS','BTN_SIZE_RESET'].forEach(id => { premiumEnabled[id]=Boolean(size); ui.enabled(id, Boolean(size)); });
+            ['BTN_POS_LEFT','BTN_POS_RIGHT','BTN_POS_UP','BTN_POS_DOWN','BTN_POS_RESET_ONE'].forEach(id => { premiumEnabled[id]=Boolean(cfg); ui.enabled(id, Boolean(cfg)); });
             if (!cfg) {
                 setTwoRow('POS_STATUS', size ? size.label : 'Position unavailable', 'Size controls only');
                 return;
@@ -1032,6 +1033,7 @@ mgu.run({
             premium = premiumModule.create({
                 spec: ctx.spec, settings: settings, rows: premiumRows,
                 actions: premiumActions,
+                enabled: id => premiumEnabled[id] !== false,
                 onPage: page => updatePremiumVisibility(page, ui.isVisible('M_HOME')),
                 action: id => {
                     const fn = premiumActions[id];
@@ -1040,8 +1042,7 @@ mgu.run({
                     try { fn({}); } finally { premiumDispatch = false; }
                 },
                 native: () => { updatePremiumVisibility('MAIN', false); ui.open('MAIN'); },
-                close: () => ui.close('M_HOME'),
-                invalidate: () => { if (typeof ctx.display !== 'undefined') {} }
+                close: () => ui.close('M_HOME')
             });
             ui.onClick('BTN_NATIVE_MENU', () => { updatePremiumVisibility('MAIN', false); ui.open('MAIN'); });
             if (typeof ctx.hideButton === 'function') ctx.hideButton('BTN_NATIVE_MENU');

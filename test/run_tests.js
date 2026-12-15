@@ -853,7 +853,8 @@ function inBox(x, y, box) {
         const errors = [];
         const cellsUpdated = {};
         const log = { info: () => {}, warn: () => {}, error: (...a) => errors.push(a.join(' ')), debug: () => {} };
-        const hu = headUnit(stageDir, { live: true, dataDir, log });
+        let premiumFrames = 0;
+        const hu = headUnit(stageDir, { live: true, dataDir, log, image: () => { premiumFrames++; return Promise.resolve(); } });
         const origCells = hu.ui.cells;
         hu.ui.cells = (name, row, obj) => {
             cellsUpdated[name] = obj;
@@ -865,6 +866,7 @@ function inBox(x, y, box) {
             hu.start();
             await wait(120);
             assert.strictEqual(errors.length, 0, 'startup must produce zero errors: ' + errors.join('; '));
+            assert(hu.stack.includes('M_HOME'), 'Premium canvas must be initial state');
             assert(cellsUpdated.STATUS_SUMMARY, 'STATUS_SUMMARY native row must populate on MAIN');
             assert(cellsUpdated.TAB_GENERAL && cellsUpdated.TAB_CLUSTER && cellsUpdated.TAB_HUD, 'MAIN 3 setting category tabs must populate');
 

@@ -24,7 +24,8 @@
       "requires": {
         "cluster-render": "2.9.11",
         "waze-on-cluster": "2.9.8",
-        "cockpit-fullview": "1.1.0"
+        "cockpit-fullview": "1.1.0",
+        "idrive7-renderd": "2.1.19"
       },
       "icon": "apps/id7_cockpit_plus/icon.png",
       "build": {
