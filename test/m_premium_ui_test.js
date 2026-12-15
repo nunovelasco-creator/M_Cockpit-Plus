@@ -10,3 +10,22 @@ ui.open('GENERAL');ui.draw(cv);assert(cv.targets.some(b=>b.key==='setting-enable
 ui.open('LAYOUT_POS');let found=false;for(let i=0;i<5;i++){ui.draw(cv);for(const b of cv.targets){assert(b.x>=0&&b.y>=0&&b.x+b.w<=p.W&&b.y+b.h<=p.H);if(b.key==='action-BTN_SIZE_PLUS'){b.run();found=true;}}const n=cv.targets.find(b=>b.key==='next');if(!n)break;n.run();}assert(found);assert.strictEqual(called,'BTN_SIZE_PLUS');
 cv.own=false;ui.draw(cv);assert.strictEqual(cv.targets.length,0);
 console.log('Premium canvas navigation, settings, size action and native fallback passed');
+
+const path=require('path'),os=require('os'),fs=require('fs');
+const kit=path.join(__dirname,'../vendor/cauliflowermossgrape-idrive7-apps/kit/runtime');
+const fonts=require(path.join(kit,'fonts')), {Recorder}=require(path.join(kit,'record'));
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'mc-font-'));
+try {
+ require('../apps/id7_cockpit_plus/bmw_font').installStockBmwFonts(fonts,{cacheDir:tmp,fontDir:path.join(__dirname,'../apps/id7_cockpit_plus')});
+ const atlas=fonts.get('m-cockpit-ui',24,'M_Cockpit Plus');
+ assert(atlas&&atlas.atlasW>0&&atlas.atlasH>0&&atlas.glyphs[77]&&atlas.alpha.length>0,'Premium UI must have a complete atlas even after vector font hook');
+ const rec=new Recorder(1600,520,{textScale:1.2});rec.own=true;rec.place={immersive:true};
+ ui.open('MAIN');ui.draw(rec);
+ assert(rec.atlases.size>0,'Real Recorder must emit glyph atlas commands');
+ for(const b of rec.targets){assert(b.x>=70&&b.y>=67&&b.x+b.w<=1600&&b.y+b.h<=600,'Immersive targets must stay in the claimed area');}
+ const {Display}=require(path.join(kit,'display'));
+ const fake={gpu:{ready:true,screen:{w:1920,h:720},place(){}},screen:app.screens[0],layout:()=> 'full',ownable:()=>true,own:()=>true,_grab(){},_hmiBar(){},recorders:new Map(),log:{info(){}},buttons:()=>[],_layoutChanged(){}};
+ Display.prototype._place.call(fake);
+ assert.deepStrictEqual([fake.place.immersive,fake.place.scale,fake.place.ox,fake.place.oy,fake.place.extra],[true,1.2,0,0,80]);
+ console.log('Real glyph atlas and immersive 1920x720 layout passed');
+}finally{fs.rmSync(tmp,{recursive:true,force:true});}

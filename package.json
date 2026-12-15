@@ -1,6 +1,6 @@
 {
   "name": "idrive7-cockpit-plus",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "M_Cockpit Plus — independent design fork of Cockpit+ v0.9.29",
   "license": "GPL-3.0-only",

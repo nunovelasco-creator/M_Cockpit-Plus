@@ -699,6 +699,8 @@ function ensureFontsHooked(fontsMod, log) {
     origResolveFn = fontsMod.resolveGlyph;
 
     fontsMod.get = function (name, size, text) {
+        // Recorder needs a complete baked atlas; the DKOMBI vector handle has no atlas.
+        if (name === 'm-cockpit-ui') return origGetFn.call(fontsMod, 'label', size, text);
         if (name !== 'cjk' && text && /[\u0400-\u04ff]/.test(text)) {
             return origGetFn.call(fontsMod, 'cyrillic', size, text);
         }

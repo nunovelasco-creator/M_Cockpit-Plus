@@ -1,6 +1,12 @@
-# M_Cockpit Plus — V1.2.0 (development candidate)
+# M_Cockpit Plus — V1.2.1 (development candidate)
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
+
+## V1.2.1 changes
+
+- Fix blank labels by selecting a baked atlas explicitly for the foreground Recorder while leaving DKOMBI/HUD vector font resolution unchanged.
+- Port the immersive ID7 foreground geometry from M_Tube: 1600 x 600 logical canvas filling 1920 x 720 on compatible renderer. Existing visibility, popup, focus and camera priority checks are unchanged. Keep a native menu fallback when the renderer cannot own the screen.
+- Regression checks use a real Recorder after installing the vector font hook and verify the actual glyph atlas; test immersive geometry and target bounds.
 
 ## V1.2.0 changes
 
