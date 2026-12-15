@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - 'apps/id7_cockpit_plus/app.json'
+      - 'test/**'
       - '.github/workflows/release.yml'
     tags:
       - "v*"
