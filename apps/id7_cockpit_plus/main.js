@@ -677,7 +677,7 @@ mgu.run({
             const md = t.media || {};
             const rwPage = sum.rightWidgetPage || 'off';
             const mdTrack = md.active
-                ? (md.title + (md.artist ? (' - ' + md.artist) : '') + (md.cover ? ' [Art OK]' : ' [No Art]'))
+                ? (md.title + (md.artist ? (' - ' + md.artist) : '') + (md.cover ? ' [Art OK]' : ' [No Art]') + (md.source ? ' | ' + md.source : ''))
                 : 'No active media';
             const bcInfo = 'Page: ' + rwPage.toUpperCase() + ' (BC clicks: ' + (md.bcClicks || 0) +
                 (md.lastBcSource ? ' via ' + md.lastBcSource : '') +
