@@ -2,7 +2,7 @@
   "id": "id7_cockpit_plus",
   "title": "M_Cockpit Plus",
   "description": "M_Cockpit Plus — structured native menus, size and position controls, extended album art support",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "idrive7-cockpit-plus",
@@ -266,6 +266,21 @@
     }
   },
   "screens": [
+    {
+      "name": "M_HOME",
+      "kind": "canvas",
+      "title": "M_Cockpit Plus",
+      "buttons": [
+        [
+          "BTN_NATIVE_MENU",
+          "Native settings"
+        ]
+      ],
+      "bar": true,
+      "chrome": true,
+      "immersiveId7": true,
+      "fill": true
+    },
     {
       "name": "MAIN",
       "kind": "menu",

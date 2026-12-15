@@ -1,6 +1,10 @@
-# M_Cockpit Plus — V1.1.1 (development candidate)
+# M_Cockpit Plus — V1.2.0 (development candidate)
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
+
+## V1.2.0 changes
+
+- M-style custom foreground canvas is the default entry point: carbon/graphite, persistent sidebar, raised cards and paginated configuration. All original native menus remain available via BMW / Native settings, including when the renderer cannot own the canvas. Original settings and action handlers are reused. Portuguese navigation and selected action labels; remaining setting labels retain their original wording. No changes to the vehicle renderer or signals. Physical touch/controller behaviour requires vehicle validation.
 
 ## V1.1.1 changes
 

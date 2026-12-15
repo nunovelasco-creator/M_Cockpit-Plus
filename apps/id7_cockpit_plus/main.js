@@ -390,6 +390,19 @@ mgu.run({
         let lastDiagUpdate = 0;
         let lastChargingActive = null;
         const lastRowCache = Object.create(null);
+        const premiumRows = Object.create(null);
+        const premiumActions = Object.create(null);
+        let premium = null;
+        let premiumDispatch = false;
+        // The native fallback and canvas share exactly the same handlers and settings.
+        function bindClick(name, fn) {
+            premiumActions[name] = fn;
+            ui.onClick(name, fn);
+        }
+        function openScreen(name) {
+            if (premiumDispatch && premium) { premium.open(name); return; }
+            return ui.open(name);
+        }
 
         let lastAppliedLangPref = null;
         const syncUiLanguage = (force) => {
@@ -429,6 +442,7 @@ mgu.run({
             const key = r1 + '\n' + r2;
             if (lastRowCache[name] === key) return;
             lastRowCache[name] = key;
+            premiumRows[name] = [r1, r2];
             ui.cells(name, 0, { Text1stRow: r1, Text2ndRow: r2 });
         }
 
@@ -847,18 +861,18 @@ mgu.run({
             }
         };
 
-        ui.onClick('TAB_GENERAL', () => {
-            ui.open('GENERAL');
+        bindClick('TAB_GENERAL', () => {
+            openScreen('GENERAL');
         });
 
-        ui.onClick('BTN_UNITS_MENU', () => {
-            ui.open('UNITS');
+        bindClick('BTN_UNITS_MENU', () => {
+            openScreen('UNITS');
         });
 
-        ui.onClick('BTN_ALERTS_MENU', () => {
+        bindClick('BTN_ALERTS_MENU', () => {
             alertsVisible = true;
             syncAlertPreviewStatus(computeModel(Date.now()));
-            ui.open('ALERTS');
+            openScreen('ALERTS');
         });
 
         const alertButtons = [
@@ -872,20 +886,20 @@ mgu.run({
             ['ALERT_CLEAR', null],
         ];
         alertButtons.forEach((pair) => {
-            ui.onClick(pair[0], () => {
+            bindClick(pair[0], () => {
                 runtime.setAlertPreview(pair[1], Date.now());
                 tick(Date.now(), true);
             });
         });
 
-        ui.onClick('TAB_CLUSTER', () => {
+        bindClick('TAB_CLUSTER', () => {
             clusterVisible = true;
             syncChargingWidgetCheckbox(computeModel(Date.now()), true);
-            ui.open('CLUSTER');
+            openScreen('CLUSTER');
         });
 
-        ui.onClick('BTN_COCKPIT_NAV', () => {
-            ui.open('COCKPIT_NAV');
+        bindClick('BTN_COCKPIT_NAV', () => {
+            openScreen('COCKPIT_NAV');
         });
 
         // M_Cockpit Plus: categorized navigation, existing settings and IDs preserved.
@@ -895,19 +909,19 @@ mgu.run({
             ['BTN_MEDIA_MENU', 'MEDIA_MENU'],
             ['BTN_TRIP_MENU', 'TRIP_MENU'],
             ['BTN_VITALS_MENU', 'VITALS_MENU'],
-        ].forEach((pair) => ui.onClick(pair[0], () => ui.open(pair[1])));
+        ].forEach((pair) => bindClick(pair[0], () => openScreen(pair[1])));
 
         // Explicit display mode changes: never claim two incompatible cluster slots.
-        ui.onClick('BTN_MEDIA_STOCK', () => {
+        bindClick('BTN_MEDIA_STOCK', () => {
             settings.set('mapHostMode', 'native');
             tick(Date.now(), true);
         });
-        ui.onClick('BTN_MEDIA_FULLVIEW', () => {
+        bindClick('BTN_MEDIA_FULLVIEW', () => {
             settings.set('widgetMedia', true);
             settings.set('mapHostMode', 'fullview_dials');
             tick(Date.now(), true);
         });
-        ui.onClick('BTN_MEDIA_REFRESH', () => {
+        bindClick('BTN_MEDIA_REFRESH', () => {
             if (hub.mediaTracker && typeof hub.mediaTracker.refresh === 'function') hub.mediaTracker.refresh();
             tick(Date.now(), true);
         });
@@ -918,23 +932,23 @@ mgu.run({
             }
             layoutPosVisible = true;
             syncLayoutPosStatus();
-            ui.open('LAYOUT_POS');
+            openScreen('LAYOUT_POS');
         }
 
-        ui.onClick('BTN_LAYOUT_POS', () => {
+        bindClick('BTN_LAYOUT_POS', () => {
             openLayoutPos(null);
         });
 
-        ui.onClick('BTN_NAV_TO_POS', () => {
+        bindClick('BTN_NAV_TO_POS', () => {
             openLayoutPos(null);
         });
 
-        ui.onClick('BTN_HUD_TO_POS', () => {
+        bindClick('BTN_HUD_TO_POS', () => {
             openLayoutPos('hud_all');
         });
 
-        ui.onClick('BTN_SPEED_TO_POS', () => openLayoutPos('speed_overlay'));
-        ui.onClick('BTN_MAP_TO_POS', () => openLayoutPos('map_zoom'));
+        bindClick('BTN_SPEED_TO_POS', () => openLayoutPos('speed_overlay'));
+        bindClick('BTN_MAP_TO_POS', () => openLayoutPos('map_zoom'));
         function changeSelectedSize(delta, reset) {
             const cfg = SIZE_TARGETS[String(settings.get('posTarget') || 'turn_card')];
             if (!cfg) return;
@@ -944,21 +958,21 @@ mgu.run({
             syncLayoutPosStatus();
             tick(Date.now(), true);
         }
-        ui.onClick('BTN_SIZE_MINUS', () => changeSelectedSize(-1, false));
-        ui.onClick('BTN_SIZE_PLUS', () => changeSelectedSize(1, false));
-        ui.onClick('BTN_SIZE_RESET', () => changeSelectedSize(0, true));
-        ui.onClick('BTN_POS_LEFT', () => { nudgeSelectedPos(-1, 0); });
-        ui.onClick('BTN_POS_RIGHT', () => { nudgeSelectedPos(1, 0); });
-        ui.onClick('BTN_POS_UP', () => { nudgeSelectedPos(0, -1); });
-        ui.onClick('BTN_POS_DOWN', () => { nudgeSelectedPos(0, 1); });
-        ui.onClick('BTN_POS_RESET_ONE', () => {
+        bindClick('BTN_SIZE_MINUS', () => changeSelectedSize(-1, false));
+        bindClick('BTN_SIZE_PLUS', () => changeSelectedSize(1, false));
+        bindClick('BTN_SIZE_RESET', () => changeSelectedSize(0, true));
+        bindClick('BTN_POS_LEFT', () => { nudgeSelectedPos(-1, 0); });
+        bindClick('BTN_POS_RIGHT', () => { nudgeSelectedPos(1, 0); });
+        bindClick('BTN_POS_UP', () => { nudgeSelectedPos(0, -1); });
+        bindClick('BTN_POS_DOWN', () => { nudgeSelectedPos(0, 1); });
+        bindClick('BTN_POS_RESET_ONE', () => {
             const cfg = currentPosTarget();
             if (!cfg) return;
             settings.set(cfg.xKey, 0);
             settings.set(cfg.yKey, 0);
             syncLayoutPosStatus();
         });
-        ui.onClick('BTN_POS_RESET_ALL', () => {
+        bindClick('BTN_POS_RESET_ALL', () => {
             Object.keys(POS_TARGETS).forEach((k) => {
                 settings.set(POS_TARGETS[k].xKey, 0);
                 settings.set(POS_TARGETS[k].yKey, 0);
@@ -966,25 +980,25 @@ mgu.run({
             syncLayoutPosStatus();
         });
 
-        ui.onClick('TAB_HUD', () => {
-            ui.open('HUD');
+        bindClick('TAB_HUD', () => {
+            openScreen('HUD');
         });
 
-        ui.onClick('WIDGET_CHARGING', () => {
+        bindClick('WIDGET_CHARGING', () => {
             // Auto-managed read-only status indicator: cannot be turned off while charging or enabled when not charging
             ui.enabled('WIDGET_CHARGING', false);
             ui.checked('WIDGET_CHARGING', Boolean(lastChargingActive));
         });
 
-        ui.onClick('BTN_DIAG', () => {
+        bindClick('BTN_DIAG', () => {
             diagVisible = true;
             runtime.diagVisible = true;
             hub.syncDemand(settings.values, { diagVisible: true });
             tick(Date.now(), true);
-            ui.open('DIAG');
+            openScreen('DIAG');
         });
 
-        ui.onClick('BTN_READ_NOW', () => {
+        bindClick('BTN_READ_NOW', () => {
             ui.text('BTN_READ_NOW', tr('Reading UDS...'));
             hub.pollNow().then(() => {
                 ui.text('BTN_READ_NOW', tr('Read UDS Sensors Now'));
@@ -994,7 +1008,7 @@ mgu.run({
             });
         });
 
-        ui.onClick('BTN_PROBE_BRAKE', () => {
+        bindClick('BTN_PROBE_BRAKE', () => {
             lastProbeActive = true;
             ui.text('BTN_PROBE_BRAKE', tr('Recording Probe (30s)...'));
             hub.startProbe(30000).then(() => {
@@ -1002,6 +1016,42 @@ mgu.run({
             }).catch(() => {});
         });
 
+        // Premium HMI runs on the normal foreground canvas; no exclusive renderer claims.
+        const premiumModule = require('./m_premium_ui');
+        if (typeof ctx.canvas === 'function' && typeof ui.image === 'function' && ctx.spec && ctx.spec.screens) {
+            const updatePremiumVisibility = (page, shown) => {
+                mainVisible = shown && page === 'MAIN';
+                clusterVisible = shown && page === 'CLUSTER';
+                alertsVisible = shown && page === 'ALERTS';
+                layoutPosVisible = shown && page === 'LAYOUT_POS';
+                diagVisible = shown && page === 'DIAG';
+                runtime.diagVisible = diagVisible;
+                hub.syncDemand(settings.values, { diagVisible: diagVisible });
+                if (shown) tick(Date.now(), true);
+            };
+            premium = premiumModule.create({
+                spec: ctx.spec, settings: settings, rows: premiumRows,
+                actions: premiumActions,
+                onPage: page => updatePremiumVisibility(page, ui.isVisible('M_HOME')),
+                action: id => {
+                    const fn = premiumActions[id];
+                    if (!fn) return;
+                    premiumDispatch = true;
+                    try { fn({}); } finally { premiumDispatch = false; }
+                },
+                native: () => { updatePremiumVisibility('MAIN', false); ui.open('MAIN'); },
+                close: () => ui.close('M_HOME'),
+                invalidate: () => { if (typeof ctx.display !== 'undefined') {} }
+            });
+            ui.onClick('BTN_NATIVE_MENU', () => { updatePremiumVisibility('MAIN', false); ui.open('MAIN'); });
+            if (typeof ctx.hideButton === 'function') ctx.hideButton('BTN_NATIVE_MENU');
+            ui.onVisible((name, shown) => { if (name === 'M_HOME') updatePremiumVisibility(premium.page(), shown); });
+            ctx.loop('M_HOME', 3, () => {
+                const cv = ctx.canvas(1600, 520);
+                premium.draw(cv);
+                return ui.image('M_HOME_GFX', cv);
+            });
+        }
         ui.onVisible((name, shown) => {
             if (name === 'MAIN') {
                 mainVisible = shown;
