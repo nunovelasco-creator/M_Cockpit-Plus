@@ -8,12 +8,20 @@ on:
         required: false
         default: ""
   push:
+    branches: [main]
+    paths:
+      - 'apps/id7_cockpit_plus/app.json'
+      - '.github/workflows/release.yml'
     tags:
       - "v*"
       - "id7_cockpit_plus@*"
 
 permissions:
   contents: write
+
+concurrency:
+  group: m-cockpit-release
+  cancel-in-progress: false
 
 jobs:
   release:
@@ -34,10 +42,12 @@ jobs:
 
       - name: Determine release version, tag & pinned upstream SHAs
         id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
           VER=$(node -e "console.log(require('./apps/id7_cockpit_plus/app.json').version)")
           IDRIVE_SHA=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.idriveAppsCommit)")
-          INPUT_TAG="${{ github.event.inputs.tag }}"
+          INPUT_TAG="${INPUT_TAG:-}"
           if [ -n "$INPUT_TAG" ]; then
             TAG="$INPUT_TAG"
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
@@ -124,11 +134,11 @@ jobs:
           CR_VER=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.clusterRenderVersion)")
           WOC_VER=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.wazeOnClusterVersion)")
           WOC_APP_VER=$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.robertnWazeAppVersion)")
-          NOTES="Cockpit+ v${VER} full open-source FullView 1632x720 suite for BMW iDrive 7 (cluster-render ${CR_VER} + waze-on-cluster ${WOC_VER} + robertn_waze_cluster ${WOC_APP_VER} + cockpit-fullview 1.1.0 + id7_cockpit_plus ${VER}). Zero paid components required."
+          NOTES="M_Cockpit Plus v${VER}, based on upstream Cockpit+; full open-source FullView 1632x720 suite for BMW iDrive 7 (cluster-render ${CR_VER} + waze-on-cluster ${WOC_VER} + robertn_waze_cluster ${WOC_APP_VER} + cockpit-fullview 1.1.0 + id7_cockpit_plus ${VER}). Zero paid components required."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
-            gh release create "$TAG" "${ASSETS[@]}" --title "Cockpit+ v${VER} (FullView Stack)" --notes "$NOTES"
+            gh release create "$TAG" "${ASSETS[@]}" --target "${GITHUB_SHA}" --title "M_Cockpit Plus v${VER} (FullView Stack)" --notes "$NOTES"
           fi
 
       - name: Create or update floating catalog release for MGU Store
@@ -140,5 +150,5 @@ jobs:
           if gh release view catalog >/dev/null 2>&1; then
             gh release upload catalog dist/catalog.json "${ICONS[@]}" --clobber
           else
-            gh release create catalog dist/catalog.json "${ICONS[@]}" --title "Cockpit+ MGU Store Catalog" --notes "Unified Schema 2 catalog for MGU Store (Releases feed)."
+            gh release create catalog dist/catalog.json "${ICONS[@]}" --title "M_Cockpit Plus MGU Store Catalog" --notes "Unified Schema 2 catalog for MGU Store (Releases feed)."
           fi

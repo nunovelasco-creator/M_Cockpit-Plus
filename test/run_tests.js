@@ -3342,7 +3342,7 @@ function inBox(x, y, box) {
     await test('Cockpit+ app.json, mgu-repo.json, package.json, icon.png & build_catalog.js offline validation', () => {
         const appSpec = JSON.parse(fs.readFileSync(path.join(APP_DIR, 'app.json'), 'utf8'));
         assert.strictEqual(appSpec.id, 'id7_cockpit_plus');
-        assert.strictEqual(appSpec.title, 'Cockpit+');
+        assert.strictEqual(appSpec.title, 'M_Cockpit Plus');
         assert.strictEqual(appSpec.loggingId, 'OA7C');
         assert.strictEqual(appSpec.requires && appSpec.requires['cluster-render'], '2.9.11');
         assert.strictEqual(appSpec.requires && appSpec.requires['waze-on-cluster'], '2.9.8');
@@ -3360,6 +3360,7 @@ function inBox(x, y, box) {
         const repoApp = mguRepo.components.find((c) => c.id === 'id7_cockpit_plus');
         assert(repoTool && repoTool.kind === 'tool' && fs.existsSync(path.join(ROOT, repoTool.path, 'component.json')));
         assert(repoApp && repoApp.version === appSpec.version);
+        assert.strictEqual(repoApp.title, appSpec.title, 'Store and app display names must agree');
         assert(fs.existsSync(path.join(ROOT, repoApp.icon)));
         assert(fs.existsSync(path.join(ROOT, repoApp.build.python)));
 
