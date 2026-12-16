@@ -87,7 +87,7 @@ function create(o){
    const rows=all.filter(r=>page==='WAZE_ADVANCED'?/^(display|hud-)/.test(r.id):page==='WAZE_PHONE'?/^(zoom-|card)/.test(r.id):page==='WAZE_PROFILES'?r.id==='profile':/^(cp-|aa-|restart)/.test(r.id));
    if(confirmId){
     const r=rows.find(v=>v.id===confirmId);
-    add('confirm-info',270,114,1297,94,r?r.label:'Operacao indisponivel','Confirmar apenas com veiculo estacionado',null,false);
+    add('confirm-info',270,114,1297,94,r?r.label:'Operacao indisponivel','Confirmar operacao no servico oficial',null,false);
     add('cancel',270,219,640,94,'Cancelar','',()=>{confirmId=null;changed();},false);
     add('confirm',927,219,640,94,'Confirmar','',r&&r.enabled?()=>{o.wazeAdvanced.execute(r.id,true);confirmId=null;changed();}:null,false);
     return out;
