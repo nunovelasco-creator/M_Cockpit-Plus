@@ -141,7 +141,7 @@ function wireSettings(src, kitDir, spec) {
  */
 // (visibility events: must match Ui._setVisible / onVisible in kit/runtime/mgu.js)
 function liveUi(hu, displayOf, softImage) {
-    const log = hu.log, comps = Object.create(null), vis = Object.create(null), visH = [], focusH = [];
+    const log = hu.log, comps = Object.create(null), vis = Object.create(null), visH = [], focusH = [], stackH=[];
     const comp = (n) => comps[n] || (comps[n] = Object.assign(new EventEmitter(), { name: n }));
     const stack = hu.stack = [];
     const setVis = (n, on) => {
@@ -150,7 +150,7 @@ function liveUi(hu, displayOf, softImage) {
         log.debug('state ' + n + (on ? ' visible' : ' hidden'));
         visH.forEach((fn) => { try { fn(n, on); } catch (e) { log.error(e); } });
     };
-    const changed = () => hu.emit('screens', stack.slice());
+    const changed = () => {stackH.forEach(fn=>fn(stack.slice()));hu.emit('screens', stack.slice());};
     const ui = {
         rhmi: { getByName: comp },
         comp,
@@ -186,6 +186,7 @@ function liveUi(hu, displayOf, softImage) {
         home: () => { const s = stack.splice(0); s.forEach((n) => setVis(n, false)); changed(); },
         isVisible: (n) => !!vis[n],
         onVisible: (fn) => visH.push(fn),
+        onStack: (fn) => {stackH.push(fn);fn(stack.slice());},
         hasFocus: () => true,
         onFocus: (fn) => focusH.push(fn),
         _invalidate: () => {},

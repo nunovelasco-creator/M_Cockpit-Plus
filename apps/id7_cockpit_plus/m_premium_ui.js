@@ -36,16 +36,21 @@ function create(o){
  let page='MAIN',index=0,stack=[],choice=null,choiceReturn=0,epoch=0;
  function changed(){epoch++;}
  const materials=o.record?texture.create(o.record,o.dropImage):null;
- const map=Object.assign({},virtual);o.spec.screens.forEach(s=>map[s.name]=s);
+ const map=Object.assign({},virtual);o.spec.screens.filter(s=>s.kind!=='canvas').forEach(s=>map[s.name]=s);
  const settings={};(o.spec.settings||[]).forEach(s=>settings[s.key]=s);
  function prepare(next){if(next==='HUD_EDITOR'&&o.settings.get('posTarget')!=='hud_all')o.settings.set('posTarget','hud_all');if(next==='CLUSTER_EDITOR'&&!['turn_card','turn_card_text','eta_pill','speed_overlay','gear_d','cluster_all'].includes(o.settings.get('posTarget')))o.settings.set('posTarget','turn_card');}
  function notify(){changed();if(o.onPage)o.onPage(page);}
- function open(next){if(!map[next]||next==='M_HOME')return;prepare(next);if(next!==page)stack.push({page,index:choice?choiceReturn:index,target:o.settings.get('posTarget')});choice=null;page=next;index=0;notify();}
- function back(){if(choice){choice=null;index=choiceReturn;notify();return;}if(!stack.length){if(page!=='MAIN'){page='MAIN';index=0;notify();}else o.close();return;}const prev=stack.pop();page=prev.page;index=prev.index;if(['CLUSTER_EDITOR','HUD_EDITOR','LAYOUT_POS'].includes(page)&&prev.target!==o.settings.get('posTarget'))o.settings.set('posTarget',prev.target);prepare(page);notify();}
- function root(next){stack=[];page='MAIN';open(next);stack=[];}
+ function depth(){return stack.length+(choice?1:0);}
+ function open(next){if(!map[next])return;if(next===page&&!choice)return;if(next!==page&&!choice&&o.nativeHistory&&depth()>=8)return;
+ const priorTarget=o.settings.get('posTarget');if(next!==page)stack.push({page,index:choice?choiceReturn:index,target:priorTarget});choice=null;prepare(next);page=next;index=0;notify();}
+ function pop(){if(choice){choice=null;index=choiceReturn;return true;}if(!stack.length)return false;
+ const prev=stack.pop();page=prev.page;index=prev.index;if(['CLUSTER_EDITOR','HUD_EDITOR','LAYOUT_POS'].includes(page)&&prev.target!==o.settings.get('posTarget'))o.settings.set('posTarget',prev.target);prepare(page);return true;}
+ function restoreDepth(d){let did=false;while(depth()>d){if(!pop())break;did=true;}if(d===0&&page!=='MAIN'&&!stack.length){page='MAIN';index=0;choice=null;did=true;}if(did)notify();}
+ function back(){if(pop()){notify();return;}if(page!=='MAIN'){page='MAIN';index=0;notify();}else o.close();}
+ function root(next){if(o.nativeHistory){open(next);return;}stack=[];page='MAIN';open(next);stack=[];}
  function entries(){const sc=map[page]||map.MAIN;return (sc.items||[]).concat(Array.isArray(sc.settings)?sc.settings:[]).filter(e=>!Array.isArray(e)||e[0]!=='header');}
  function settingValue(k){const v=o.settings.get(k);if(typeof v==='boolean')return v?'Ativo':'Inativo';return (k.indexOf('homeShortcut')===0?shortcutTitles[v]:null)||valueLabels[String(v)]||(typeof o.settings.display==='function'?o.settings.display(k):String(v));}
- function selectSetting(k){const st=settings[k];if(!st)return;if(st.type==='bool'){o.settings.cycle(k);return;}if(st.options||st.steps){choiceReturn=index;choice=k;index=0;changed();}else o.settings.cycle(k);}
+ function selectSetting(k){const st=settings[k];if(!st)return;if(st.type==='bool'){o.settings.cycle(k);return;}if(st.options||st.steps){if(o.nativeHistory&&depth()>=8)return;choiceReturn=index;choice=k;index=0;notify();}else o.settings.cycle(k);}
  function applyChoice(v){const key=choice;if(!key)return;if(key==='mapBezelFeatherCustomPx')o.settings.set('mapBezelFeather','custom');o.settings.set(key,v);choice=null;index=choiceReturn;notify();}
  function layout(own){
   const out=[],add=(key,x,y,w,h,label,detail,run,active)=>out.push({key,x,y,w,h,label,detail,run,active,r:10});
@@ -150,6 +155,6 @@ function create(o){
   if(own)buttons.filter(b=>typeof b.run==='function').forEach(b=>{const run=()=>{if(frameEpoch===epoch&&(!o.canSelect||o.canSelect()))return b.run();};if(typeof cv.target==='function')cv.target(b.x,b.y,b.w,b.h,run,b.key,b.r);else cv.targets.push({key:b.key,x:b.x,y:b.y,w:b.w,h:b.h,r:b.r,run});});
   return buttons;
  }
- return {open,back,page:()=>page,layout,draw,state:()=>({page,index,choice}),pages:()=>Object.keys(map).filter(k=>k!=='M_HOME')};
+ return {open,back,restoreDepth,depth,page:()=>page,layout,draw,state:()=>({page,index,choice}),pages:()=>Object.keys(map)};
 }
 module.exports={create,W,H};

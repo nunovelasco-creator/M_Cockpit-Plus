@@ -1030,15 +1030,20 @@ mgu.run({
                 hub.syncDemand(settings.values, { diagVisible: diagVisible });
                 if (shown) tick(Date.now(), true);
             };
+            const nativeBack=require('./m_native_back');
+            let nativeNav=null;
+            const useNativeHistory=typeof ui.onStack==='function'&&ctx.display&&typeof ctx.display.activateCanvas==='function';
+            const currentCanvas=()=>nativeNav?nativeNav.current():'M_HOME';
             premium = premiumModule.create({
+                nativeHistory:useNativeHistory,
                 spec: ctx.spec, settings: settings, rows: premiumRows,
                 record: require('./kit/record'),
                 preview: () => renderer.layers,
                 wazeStatus: () => renderer.wazeStatus,
                 actions: premiumActions,
                 enabled: id => id!=='WIDGET_CHARGING'&&premiumEnabled[id] !== false,
-                canSelect: () => !ctx.display || (ctx.display.active('M_HOME') && ctx.display.own()),
-                onPage: page => updatePremiumVisibility(page, ui.isVisible('M_HOME')),
+                canSelect: () => (!nativeNav||nativeNav.ready())&&(!ctx.display || (ctx.display.active(currentCanvas()) && ctx.display.own())),
+                onPage: page => {if(nativeNav)nativeNav.sync();const n=currentCanvas();updatePremiumVisibility(page,Boolean(n&&ui.isVisible(n)&&(!nativeNav||nativeNav.ready())));},
                 action: id => {
                     const fn = premiumActions[id];
                     if (!fn || premiumEnabled[id]===false || id==='WIDGET_CHARGING') return;
@@ -1046,17 +1051,24 @@ mgu.run({
                     try { fn({}); } finally { premiumDispatch = false; }
                 },
                 native: () => { updatePremiumVisibility('MAIN', false); ui.open('MAIN'); },
-                close: () => ui.close('M_HOME')
+                close: () => {const n=currentCanvas();if(n)ui.close(n);}
             });
-            ui.onClick('BTN_NATIVE_MENU', () => { updatePremiumVisibility('MAIN', false); ui.open('MAIN'); });
+            if(useNativeHistory){
+                nativeNav=nativeBack.create({
+                    depth:()=>premium.depth(),restore:d=>premium.restoreDepth(d),
+                    open:n=>ui.open(n),close:n=>ui.close(n),
+                    select:n=>{ctx.display.activateCanvas(n);updatePremiumVisibility(premium.page(),Boolean(n&&ui.isVisible(n)));}
+                });
+                ui.onStack(stack=>nativeNav.observe(stack));
+            }
             if (ctx.display) ctx.display.onAppBack = () => premium.back();
-            if (typeof ctx.hideButton === 'function') ctx.hideButton('BTN_NATIVE_MENU');
-            ui.onVisible((name, shown) => { if (name === 'M_HOME') updatePremiumVisibility(premium.page(), shown); });
-            ctx.loop('M_HOME', 3, () => {
-                const cv = ctx.canvas(1600, 520);
-                premium.draw(cv);
-                return ui.image('M_HOME_GFX', cv);
+            (useNativeHistory?nativeBack.names:['M_HOME']).forEach((name,i)=>{
+                const btn=i===0?'BTN_NATIVE_MENU':'BTN_NATIVE_MENU_'+i;
+                ui.onClick(btn,()=>{updatePremiumVisibility('MAIN',false);ui.open('MAIN');});
+                if(typeof ctx.hideButton==='function')ctx.hideButton(btn);
+                ctx.loop(name,3,()=>{if(currentCanvas()!==name)return;const cv=ctx.canvas(1600,520);premium.draw(cv);return ui.image(name+'_GFX',cv);});
             });
+            if(!useNativeHistory)ui.onVisible((name,shown)=>{if(name==='M_HOME')updatePremiumVisibility(premium.page(),shown);});
         }
         ui.onVisible((name, shown) => {
             if (name === 'MAIN') {

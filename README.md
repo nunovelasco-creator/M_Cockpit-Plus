@@ -2,6 +2,11 @@
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
 
+## V1.4.2 changes
+
+- Map premium menu depth and choice pages to real native RHMI stack states so the physical BMW BACK key pops one page, with the original selected page and editor context restored. The on-screen Back uses the same native close operation. No inputgate or physical key interception; MENU/HOME can leave the app.
+- A bounded eight-level history prevents unbounded native states. The renderer follows the observed native stack and releases ownership on exit. Hardware validation is required.
+
 ## V1.4.1 changes
 
 - Preserve originating page and pagination on selection/back, invalidate stale touch/controller callbacks when the page changes, route navigation/speed editors to the dedicated DKOMBI editor, make automatic charging status read-only, and activate custom feather mode when choosing a pixel value.

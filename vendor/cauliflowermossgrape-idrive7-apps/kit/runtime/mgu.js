@@ -149,6 +149,8 @@ class Ui {
         this._img = Object.create(null);      // per-component dynamic image state
         this._visible = Object.create(null);  // stateName -> bool
         this._visHandlers = [];
+        this._stackHandlers = [];
+        this._stackNames = null;
         this._focus = Object.create(null);    // stateName -> false while a popup covers it
         this._focusHandlers = [];
         this.timing = { png: 0, push: 0 };    // ms spent encoding / handing images to the HMI
@@ -269,6 +271,8 @@ class Ui {
     /** forget what the HMI shows (the next image is pushed for sure) */
     _invalidate() { Object.keys(this._img).forEach((k) => { this._img[k].lastPx = null; }); }
     onVisible(fn) { this._visHandlers.push(fn); }
+    onStack(fn) { this._stackHandlers.push(fn); if(this._stackNames!==null)fn(this._stackNames.slice()); }
+    _setStack(names) { this._stackNames=names.slice(); this._stackHandlers.forEach(fn=>{try{fn(names.slice());}catch(e){log.error('navigation stack',e);}}); }
     _setVisible(stateName, on) {
         if (this._visible[stateName] === on) return;
         this._visible[stateName] = on;
@@ -805,6 +809,8 @@ async function runInner(impl) {
             // screen has its focus again, and without it the drawn screen stayed hidden
             if (st && shown && ui.isVisible(s.name)) ui._setFocus(s.name, true);
         });
+        const root=stack&&Array.isArray(stack.ROOT_APP)?stack.ROOT_APP:[];
+        ui._setStack(root.map(id=>{const s=tracked.find(item=>{const c=ui.comp(item.name);return c&&c.getId&&c.getId()===id;});return s?s.name:'__OTHER__';}));
     });
 
     // entry points (tiles): map them to the main screen once, up front, like

@@ -42,6 +42,7 @@ jobs:
           node test/m_cover_input_test.js
           node test/m_premium_ui_test.js
           node test/m_menu_coverage_test.js
+          node test/m_native_back_test.js
 
       - name: Dry-run no-SDK release build & catalog check
         run: |

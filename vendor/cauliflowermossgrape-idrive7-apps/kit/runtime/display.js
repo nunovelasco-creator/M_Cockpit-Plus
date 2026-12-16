@@ -98,6 +98,8 @@ class Display {
         this.ownHidden = new Set();                  // more bar buttons left out where the kit runs the screen (hideButton)
         G.onConfirm(() => { this.lastWords = null; this.tickHandlers.forEach((fn) => fn()); });   // a reset asks / runs out
         const canvasScreens = (spec.screens || []).filter((s) => s.kind === 'canvas');
+        this.canvasScreens=canvasScreens;
+        this.canvasNavigationActive=true;
         this.screen = canvasScreens[0] || null;
         if (!this.screen) return;
         this.ui.onVisible((name, v) => {
@@ -137,6 +139,19 @@ class Display {
                 this._repaint();
             });
         });
+    }
+
+    /** Select a native canvas state from the app's observed HMI navigation stack. */
+    activateCanvas(name) {
+        const next=this.canvasScreens.find(s=>s.name===name);
+        if(!next){this.canvasNavigationActive=false;this._syncVisible();return;}
+        const changed=!this.canvasNavigationActive||this.screen!==next;
+        this.canvasNavigationActive=true;
+        if(!changed)return;
+        this.screen=next;this._btns=null;this.hmiBarHidden=null;this.barOff=0;
+        this.pageTargets=[];this.pageScroll=false;this.focusKey=null;this.focusTab=null;this.focused=null;this.ccuLast=null;this.ownDown=null;this.last=null;this.app=null;this.lastWords=null;this.bgShown=null;this.layoutKey=null;
+        if(this.gpu&&this.gpu.visible)this.gpu.show(false);
+        this._place();this._syncVisible();this._lost();
     }
 
     /** Start / stop the GPU path for the 'renderer' setting; wait for the socket if it isn't there yet. */
@@ -600,7 +615,7 @@ class Display {
     /** the screen is up and not covered by an HMI popup */
     _shown() {
         // the HMI's settings screen over ours (no drawn settings: another renderer, software): it shows, not our picture
-        return this.ui.isVisible(this.screen.name) && !this.ui.isVisible('SETTINGS') && (!this.ui.hasFocus || this.ui.hasFocus(this.screen.name));
+        return this.canvasNavigationActive!==false && this.ui.isVisible(this.screen.name) && !this.ui.isVisible('SETTINGS') && (!this.ui.hasFocus || this.ui.hasFocus(this.screen.name));
     }
 
     _syncVisible() {
