@@ -2,6 +2,12 @@
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
 
+## V1.4.3 changes
+
+- Preserve native diagnostic visibility and live telemetry demand when leaving the premium canvas for the native fallback. Keep all existing tests, including the live 74% SOC assertion.
+- Replace app and Store icon with the owner-approved artwork, resized to 140x140 PNG.
+- Archive the verified package before publication; GitHub release permission errors remain hard failures and must be fixed by the repository administrator.
+
 ## V1.4.2 changes
 
 - Map premium menu depth and choice pages to real native RHMI stack states so the physical BMW BACK key pops one page, with the original selected page and editor context restored. The on-screen Back uses the same native close operation. No inputgate or physical key interception; MENU/HOME can leave the app.

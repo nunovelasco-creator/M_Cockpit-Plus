@@ -1021,14 +1021,16 @@ mgu.run({
         const premiumModule = require('./m_premium_ui');
         if (typeof ctx.canvas === 'function' && typeof ui.image === 'function' && ctx.spec && ctx.spec.screens) {
             const updatePremiumVisibility = (page, shown) => {
-                mainVisible = shown && page === 'MAIN';
-                clusterVisible = shown && page === 'CLUSTER';
-                alertsVisible = shown && page === 'ALERTS';
-                layoutPosVisible = shown && ['LAYOUT_POS','CLUSTER_EDITOR','HUD_EDITOR'].includes(page);
-                diagVisible = shown && page === 'DIAG';
+                // The native fallback is also a real foreground menu. A stack
+                // change away from a premium canvas must not disable its diagnostics.
+                mainVisible = (shown && page === 'MAIN') || ui.isVisible('MAIN');
+                clusterVisible = (shown && page === 'CLUSTER') || ui.isVisible('CLUSTER');
+                alertsVisible = (shown && page === 'ALERTS') || ui.isVisible('ALERTS');
+                layoutPosVisible = (shown && ['LAYOUT_POS','CLUSTER_EDITOR','HUD_EDITOR'].includes(page)) || ui.isVisible('LAYOUT_POS');
+                diagVisible = (shown && page === 'DIAG') || ui.isVisible('DIAG');
                 runtime.diagVisible = diagVisible;
                 hub.syncDemand(settings.values, { diagVisible: diagVisible });
-                if (shown) tick(Date.now(), true);
+                if (shown || mainVisible || clusterVisible || alertsVisible || layoutPosVisible || diagVisible) tick(Date.now(), true);
             };
             const nativeBack=require('./m_native_back');
             let nativeNav=null;

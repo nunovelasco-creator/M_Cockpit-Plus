@@ -127,6 +127,20 @@ jobs:
             --extra-catalog "${EXTRA_CATS}"
           ls -lh dist/
 
+      # Keep the verified build available even if a repository policy rejects
+      # the release write. This is not a published Store catalog.
+      - name: Archive verified release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: m-cockpit-plus-${{ steps.meta.outputs.version }}
+          path: |
+            dist/*.tgz
+            dist/*.png
+            dist/mgu-store.json
+            dist/catalog.json
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Create or update versioned GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -142,7 +156,7 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
-            gh release create "$TAG" "${ASSETS[@]}" --target "${GITHUB_SHA}" --title "M_Cockpit Plus v${VER} (FullView Stack)" --notes "$NOTES"
+            gh release create "$TAG" "${ASSETS[@]}" --target "${GITHUB_SHA}" --title "M_Cockpit Plus v${VER} (FullView Stack)" --notes "$NOTES" || { echo '::error::Release creation failed. Check repository Actions write permissions or tag/release rules. The verified bundle is retained as a workflow artifact.'; exit 1; }
           fi
 
       - name: Create or update floating catalog release for MGU Store
