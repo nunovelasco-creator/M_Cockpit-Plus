@@ -72,6 +72,7 @@ jobs:
           node test/m_premium_ui_test.js
           node test/m_menu_coverage_test.js
           node test/m_native_back_test.js
+          node test/m_waze_sdk_test.js
 
       - name: Set up Rust toolchain (for waze-on-cluster daemon tests)
         run: |
