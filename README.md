@@ -1,6 +1,13 @@
-# M_Cockpit Plus — V1.3.0 (development candidate)
+# M_Cockpit Plus — V1.4.0 (development candidate)
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
+
+## V1.4.0 changes
+
+- M_Tube procedural materials imported, three themes and font size selection; direct home map mode buttons (small/native-slot, large/FullView, original) and six configurable shortcut slots. No changes to the other apps.
+- Separate DKOMBI and HUD visual editors use current overlay pixels and geometry where available, with illustrative OEM backgrounds, not a framebuffer capture. Existing position bounds and HUD fixed-size limitations remain in force.
+- Integrated Waze on Dash page exposes the existing map/zoom/edge/turn/ETA settings and renderer status; the separate upstream Maps on cluster installer and service remain required. Full patch/profile/phone/HUD-map control integration is not yet implemented.
+- Physical testing still required.
 
 ## V1.3.0 changes
 

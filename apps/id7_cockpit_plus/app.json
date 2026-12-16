@@ -2,7 +2,7 @@
   "id": "id7_cockpit_plus",
   "title": "M_Cockpit Plus",
   "description": "M_Cockpit Plus — structured native menus, size and position controls, extended album art support",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "idrive7-cockpit-plus",
@@ -2217,6 +2217,478 @@
         80,
         90,
         100
+      ]
+    },
+    {
+      "key": "mUiSkin",
+      "label": "Interface theme",
+      "type": "choice",
+      "default": "carbon",
+      "options": [
+        [
+          "carbon",
+          "M Carbon"
+        ],
+        [
+          "dark",
+          "Dark"
+        ],
+        [
+          "light",
+          "Light"
+        ]
+      ]
+    },
+    {
+      "key": "mUiTexture",
+      "label": "Carbon material",
+      "type": "choice",
+      "default": "m-carbon",
+      "options": [
+        [
+          "m-carbon",
+          "BMW M Carbon"
+        ],
+        [
+          "flow",
+          "Carbono Flow"
+        ],
+        [
+          "blue-flakes",
+          "Carbono Blue Flakes"
+        ],
+        [
+          "weave-duo",
+          "Carbono Weave Duo"
+        ],
+        [
+          "hexa",
+          "Hexa Dark"
+        ]
+      ]
+    },
+    {
+      "key": "mUiFont",
+      "label": "Menu text size",
+      "type": "choice",
+      "default": "normal",
+      "options": [
+        [
+          "normal",
+          "Normal"
+        ],
+        [
+          "large",
+          "Large"
+        ]
+      ]
+    },
+    {
+      "key": "homeShortcut1",
+      "label": "Home shortcut 1",
+      "type": "choice",
+      "default": "CLUSTER",
+      "options": [
+        [
+          "off",
+          "Hidden"
+        ],
+        [
+          "CLUSTER",
+          "DKOMBI"
+        ],
+        [
+          "HUD",
+          "HUD"
+        ],
+        [
+          "MEDIA_MENU",
+          "Multimedia"
+        ],
+        [
+          "WAZE",
+          "Waze on Dash"
+        ],
+        [
+          "CLUSTER_EDITOR",
+          "DKOMBI position editor"
+        ],
+        [
+          "HUD_EDITOR",
+          "HUD position editor"
+        ],
+        [
+          "GENERAL",
+          "General"
+        ],
+        [
+          "DIAG",
+          "Diagnostics"
+        ],
+        [
+          "APPEARANCE",
+          "Appearance"
+        ],
+        [
+          "NAV_GUIDE",
+          "Navigation and ETA"
+        ],
+        [
+          "SPEED_MENU",
+          "Speedometer"
+        ],
+        [
+          "TRIP_MENU",
+          "Trip and tyres"
+        ],
+        [
+          "VITALS_MENU",
+          "Instruments"
+        ],
+        [
+          "COCKPIT_NAV",
+          "Map settings"
+        ]
+      ]
+    },
+    {
+      "key": "homeShortcut2",
+      "label": "Home shortcut 2",
+      "type": "choice",
+      "default": "HUD",
+      "options": [
+        [
+          "off",
+          "Hidden"
+        ],
+        [
+          "CLUSTER",
+          "DKOMBI"
+        ],
+        [
+          "HUD",
+          "HUD"
+        ],
+        [
+          "MEDIA_MENU",
+          "Multimedia"
+        ],
+        [
+          "WAZE",
+          "Waze on Dash"
+        ],
+        [
+          "CLUSTER_EDITOR",
+          "DKOMBI position editor"
+        ],
+        [
+          "HUD_EDITOR",
+          "HUD position editor"
+        ],
+        [
+          "GENERAL",
+          "General"
+        ],
+        [
+          "DIAG",
+          "Diagnostics"
+        ],
+        [
+          "APPEARANCE",
+          "Appearance"
+        ],
+        [
+          "NAV_GUIDE",
+          "Navigation and ETA"
+        ],
+        [
+          "SPEED_MENU",
+          "Speedometer"
+        ],
+        [
+          "TRIP_MENU",
+          "Trip and tyres"
+        ],
+        [
+          "VITALS_MENU",
+          "Instruments"
+        ],
+        [
+          "COCKPIT_NAV",
+          "Map settings"
+        ]
+      ]
+    },
+    {
+      "key": "homeShortcut3",
+      "label": "Home shortcut 3",
+      "type": "choice",
+      "default": "MEDIA_MENU",
+      "options": [
+        [
+          "off",
+          "Hidden"
+        ],
+        [
+          "CLUSTER",
+          "DKOMBI"
+        ],
+        [
+          "HUD",
+          "HUD"
+        ],
+        [
+          "MEDIA_MENU",
+          "Multimedia"
+        ],
+        [
+          "WAZE",
+          "Waze on Dash"
+        ],
+        [
+          "CLUSTER_EDITOR",
+          "DKOMBI position editor"
+        ],
+        [
+          "HUD_EDITOR",
+          "HUD position editor"
+        ],
+        [
+          "GENERAL",
+          "General"
+        ],
+        [
+          "DIAG",
+          "Diagnostics"
+        ],
+        [
+          "APPEARANCE",
+          "Appearance"
+        ],
+        [
+          "NAV_GUIDE",
+          "Navigation and ETA"
+        ],
+        [
+          "SPEED_MENU",
+          "Speedometer"
+        ],
+        [
+          "TRIP_MENU",
+          "Trip and tyres"
+        ],
+        [
+          "VITALS_MENU",
+          "Instruments"
+        ],
+        [
+          "COCKPIT_NAV",
+          "Map settings"
+        ]
+      ]
+    },
+    {
+      "key": "homeShortcut4",
+      "label": "Home shortcut 4",
+      "type": "choice",
+      "default": "WAZE",
+      "options": [
+        [
+          "off",
+          "Hidden"
+        ],
+        [
+          "CLUSTER",
+          "DKOMBI"
+        ],
+        [
+          "HUD",
+          "HUD"
+        ],
+        [
+          "MEDIA_MENU",
+          "Multimedia"
+        ],
+        [
+          "WAZE",
+          "Waze on Dash"
+        ],
+        [
+          "CLUSTER_EDITOR",
+          "DKOMBI position editor"
+        ],
+        [
+          "HUD_EDITOR",
+          "HUD position editor"
+        ],
+        [
+          "GENERAL",
+          "General"
+        ],
+        [
+          "DIAG",
+          "Diagnostics"
+        ],
+        [
+          "APPEARANCE",
+          "Appearance"
+        ],
+        [
+          "NAV_GUIDE",
+          "Navigation and ETA"
+        ],
+        [
+          "SPEED_MENU",
+          "Speedometer"
+        ],
+        [
+          "TRIP_MENU",
+          "Trip and tyres"
+        ],
+        [
+          "VITALS_MENU",
+          "Instruments"
+        ],
+        [
+          "COCKPIT_NAV",
+          "Map settings"
+        ]
+      ]
+    },
+    {
+      "key": "homeShortcut5",
+      "label": "Home shortcut 5",
+      "type": "choice",
+      "default": "CLUSTER_EDITOR",
+      "options": [
+        [
+          "off",
+          "Hidden"
+        ],
+        [
+          "CLUSTER",
+          "DKOMBI"
+        ],
+        [
+          "HUD",
+          "HUD"
+        ],
+        [
+          "MEDIA_MENU",
+          "Multimedia"
+        ],
+        [
+          "WAZE",
+          "Waze on Dash"
+        ],
+        [
+          "CLUSTER_EDITOR",
+          "DKOMBI position editor"
+        ],
+        [
+          "HUD_EDITOR",
+          "HUD position editor"
+        ],
+        [
+          "GENERAL",
+          "General"
+        ],
+        [
+          "DIAG",
+          "Diagnostics"
+        ],
+        [
+          "APPEARANCE",
+          "Appearance"
+        ],
+        [
+          "NAV_GUIDE",
+          "Navigation and ETA"
+        ],
+        [
+          "SPEED_MENU",
+          "Speedometer"
+        ],
+        [
+          "TRIP_MENU",
+          "Trip and tyres"
+        ],
+        [
+          "VITALS_MENU",
+          "Instruments"
+        ],
+        [
+          "COCKPIT_NAV",
+          "Map settings"
+        ]
+      ]
+    },
+    {
+      "key": "homeShortcut6",
+      "label": "Home shortcut 6",
+      "type": "choice",
+      "default": "HUD_EDITOR",
+      "options": [
+        [
+          "off",
+          "Hidden"
+        ],
+        [
+          "CLUSTER",
+          "DKOMBI"
+        ],
+        [
+          "HUD",
+          "HUD"
+        ],
+        [
+          "MEDIA_MENU",
+          "Multimedia"
+        ],
+        [
+          "WAZE",
+          "Waze on Dash"
+        ],
+        [
+          "CLUSTER_EDITOR",
+          "DKOMBI position editor"
+        ],
+        [
+          "HUD_EDITOR",
+          "HUD position editor"
+        ],
+        [
+          "GENERAL",
+          "General"
+        ],
+        [
+          "DIAG",
+          "Diagnostics"
+        ],
+        [
+          "APPEARANCE",
+          "Appearance"
+        ],
+        [
+          "NAV_GUIDE",
+          "Navigation and ETA"
+        ],
+        [
+          "SPEED_MENU",
+          "Speedometer"
+        ],
+        [
+          "TRIP_MENU",
+          "Trip and tyres"
+        ],
+        [
+          "VITALS_MENU",
+          "Instruments"
+        ],
+        [
+          "COCKPIT_NAV",
+          "Map settings"
+        ]
       ]
     }
   ],

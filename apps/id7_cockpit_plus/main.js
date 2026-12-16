@@ -1024,7 +1024,7 @@ mgu.run({
                 mainVisible = shown && page === 'MAIN';
                 clusterVisible = shown && page === 'CLUSTER';
                 alertsVisible = shown && page === 'ALERTS';
-                layoutPosVisible = shown && page === 'LAYOUT_POS';
+                layoutPosVisible = shown && ['LAYOUT_POS','CLUSTER_EDITOR','HUD_EDITOR'].includes(page);
                 diagVisible = shown && page === 'DIAG';
                 runtime.diagVisible = diagVisible;
                 hub.syncDemand(settings.values, { diagVisible: diagVisible });
@@ -1032,6 +1032,9 @@ mgu.run({
             };
             premium = premiumModule.create({
                 spec: ctx.spec, settings: settings, rows: premiumRows,
+                record: require('./kit/record'),
+                preview: () => renderer.layers,
+                wazeStatus: () => renderer.wazeStatus,
                 actions: premiumActions,
                 enabled: id => premiumEnabled[id] !== false,
                 canSelect: () => !ctx.display || (ctx.display.active('M_HOME') && ctx.display.own()),
