@@ -1,11 +1,11 @@
 {
   "name": "idrive7-cockpit-plus",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": true,
   "description": "M_Cockpit Plus — independent design fork of Cockpit+ v0.9.29",
   "license": "GPL-3.0-only",
   "scripts": {
-    "test": "node test/run_tests.js && node test/fullview_companion_test.js && node test/m_media_style_test.js && node test/menu_structure_test.js && node test/m_size_controls_test.js && node test/m_cover_input_test.js && node test/m_premium_ui_test.js",
+    "test": "node test/run_tests.js && node test/fullview_companion_test.js && node test/m_media_style_test.js && node test/menu_structure_test.js && node test/m_size_controls_test.js && node test/m_cover_input_test.js && node test/m_premium_ui_test.js && node test/m_menu_coverage_test.js",
     "bench": "node bench/server.js",
     "build:stub": "python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk id7_cockpit_plus",
     "build:release": "python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --language en --omit-sdk id7_cockpit_plus"

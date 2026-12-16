@@ -33,16 +33,20 @@ function card(cv,b,skin,font){
  if(b.detail)text(cv,fit(b.detail,Math.max(3,Math.floor((b.w-40)/9))),b.x+20,b.y+b.h*.76,19,skin==='light'?'#456079':'#9fb5c8');
 }
 function create(o){
- let page='MAIN',index=0,stack=[],choice=null;
+ let page='MAIN',index=0,stack=[],choice=null,choiceReturn=0,epoch=0;
+ function changed(){epoch++;}
  const materials=o.record?texture.create(o.record,o.dropImage):null;
  const map=Object.assign({},virtual);o.spec.screens.forEach(s=>map[s.name]=s);
  const settings={};(o.spec.settings||[]).forEach(s=>settings[s.key]=s);
- function open(next){if(!map[next]||next==='M_HOME')return;if(next==='HUD_EDITOR')o.settings.set('posTarget','hud_all');if(next==='CLUSTER_EDITOR'&&!['turn_card','turn_card_text','eta_pill','speed_overlay','gear_d','cluster_all'].includes(o.settings.get('posTarget')))o.settings.set('posTarget','turn_card');choice=null;if(next!==page)stack.push(page);page=next;index=0;if(o.onPage)o.onPage(page);}
- function back(){if(choice){choice=null;index=0;return;}if(!stack.length){if(page!=='MAIN'){page='MAIN';index=0;if(o.onPage)o.onPage(page);}else o.close();return;}page=stack.pop();index=0;if(o.onPage)o.onPage(page);}
+ function prepare(next){if(next==='HUD_EDITOR'&&o.settings.get('posTarget')!=='hud_all')o.settings.set('posTarget','hud_all');if(next==='CLUSTER_EDITOR'&&!['turn_card','turn_card_text','eta_pill','speed_overlay','gear_d','cluster_all'].includes(o.settings.get('posTarget')))o.settings.set('posTarget','turn_card');}
+ function notify(){changed();if(o.onPage)o.onPage(page);}
+ function open(next){if(!map[next]||next==='M_HOME')return;prepare(next);if(next!==page)stack.push({page,index:choice?choiceReturn:index,target:o.settings.get('posTarget')});choice=null;page=next;index=0;notify();}
+ function back(){if(choice){choice=null;index=choiceReturn;notify();return;}if(!stack.length){if(page!=='MAIN'){page='MAIN';index=0;notify();}else o.close();return;}const prev=stack.pop();page=prev.page;index=prev.index;if(['CLUSTER_EDITOR','HUD_EDITOR','LAYOUT_POS'].includes(page)&&prev.target!==o.settings.get('posTarget'))o.settings.set('posTarget',prev.target);prepare(page);notify();}
  function root(next){stack=[];page='MAIN';open(next);stack=[];}
  function entries(){const sc=map[page]||map.MAIN;return (sc.items||[]).concat(Array.isArray(sc.settings)?sc.settings:[]).filter(e=>!Array.isArray(e)||e[0]!=='header');}
  function settingValue(k){const v=o.settings.get(k);if(typeof v==='boolean')return v?'Ativo':'Inativo';return (k.indexOf('homeShortcut')===0?shortcutTitles[v]:null)||valueLabels[String(v)]||(typeof o.settings.display==='function'?o.settings.display(k):String(v));}
- function selectSetting(k){const st=settings[k];if(st&&st.type==='bool'){o.settings.cycle(k);return;}if(st&&(st.options||st.steps)){choice=k;index=0;}else o.settings.cycle(k);}
+ function selectSetting(k){const st=settings[k];if(!st)return;if(st.type==='bool'){o.settings.cycle(k);return;}if(st.options||st.steps){choiceReturn=index;choice=k;index=0;changed();}else o.settings.cycle(k);}
+ function applyChoice(v){const key=choice;if(!key)return;if(key==='mapBezelFeatherCustomPx')o.settings.set('mapBezelFeather','custom');o.settings.set(key,v);choice=null;index=choiceReturn;notify();}
  function layout(own){
   const out=[],add=(key,x,y,w,h,label,detail,run,active)=>out.push({key,x,y,w,h,label,detail,run,active,r:10});
   if(!own){add('native',260,150,1060,130,'Modo nativo BMW','Usar o botao Native settings abaixo se o renderizador nao estiver disponivel.',o.native,false);return out;}
@@ -54,9 +58,9 @@ function create(o){
    const st=settings[choice];let list=st.options||st.steps.map(v=>[v,String(v)+(st.unit?' '+st.unit:'')]);
    if(choice==='posTarget'&&page==='CLUSTER_EDITOR')list=list.filter(v=>v[0]!=='hud_all'&&v[0]!=='map_zoom'&&v[0]!=='map_fade');
    const max=Math.max(0,Math.ceil(list.length/6)-1);index=Math.min(index,max);
-   list.slice(index*6,index*6+6).forEach((v,i)=>add('option-'+i,270+(i%2)*657,114+Math.floor(i/2)*105,640,94,(choice.indexOf('homeShortcut')===0?shortcutTitles[v[0]]:null)||valueLabels[String(v[0])]||v[1],o.settings.get(choice)===v[0]?'Selecionado':'',()=>{o.settings.set(choice,v[0]);choice=null;index=0;if(o.onPage)o.onPage(page);},o.settings.get(choice)===v[0]));
-   if(index>0)add('prev',270,438,300,65,'< Anterior','',()=>{index--;},false);
-   if(index<max)add('next',1266,438,318,65,'Seguinte >','',()=>{index++;},false);
+   list.slice(index*6,index*6+6).forEach((v,i)=>add('option-'+i,270+(i%2)*657,114+Math.floor(i/2)*105,640,94,(choice.indexOf('homeShortcut')===0?shortcutTitles[v[0]]:null)||valueLabels[String(v[0])]||v[1],o.settings.get(choice)===v[0]?'Selecionado':'',()=>applyChoice(v[0]),o.settings.get(choice)===v[0]));
+   if(index>0)add('prev',270,438,300,65,'< Anterior','',()=>{index--;changed();},false);
+   if(index<max)add('next',1266,438,318,65,'Seguinte >','',()=>{index++;changed();},false);
    return out;
   }
   if(page==='MAIN'){
@@ -66,7 +70,7 @@ function create(o){
    add('custom-home',270,438,420,62,'Personalizar atalhos','',()=>open('HOME_CONFIG'),false);
    return out;
   }
-  if(page==='GENERAL'&&index===0){add('appearance',270,114,640,94,'Aspeto e skins','Tema, fundo e letra',()=>open('APPEARANCE'),false);add('home-config',927,114,640,94,'Pagina inicial','Escolher os atalhos',()=>open('HOME_CONFIG'),false);add('diag',270,219,640,94,'Diagnostico','Estado dos modulos',()=>open('DIAG'),false);add('system-config',927,219,640,94,'Sistema','Ativacao e unidades',()=>{index=1;},false);return out;}
+  if(page==='GENERAL'&&index===0){add('appearance',270,114,640,94,'Aspeto e skins','Tema, fundo e letra',()=>open('APPEARANCE'),false);add('home-config',927,114,640,94,'Pagina inicial','Escolher os atalhos',()=>open('HOME_CONFIG'),false);add('diag',270,219,640,94,'Diagnostico','Estado dos modulos',()=>open('DIAG'),false);add('system-config',927,219,640,94,'Sistema','Ativacao e unidades',()=>{index=1;changed();},false);return out;}
   if(page==='CLUSTER_EDITOR'||page==='HUD_EDITOR'){
    const hud=page==='HUD_EDITOR';if(!hud)add('setting-posTarget',270,114,620,64,'Elemento',settingValue('posTarget'),()=>selectSetting('posTarget'),false);
    else add('hud-target',270,114,620,64,'HUD','Conjunto de informacoes',null,false);
@@ -107,13 +111,14 @@ function create(o){
    }else{
     const id=e[1],row=o.rows[id],action=o.actions[id];
     let detail=row?row[1]:'';
+    if(id==='WIDGET_CHARGING'){add('row-'+id,x,y,w,h,'Fim do carregamento','Automatico - sem ajuste manual',null,false);return;}
     if(row&&!action){add('row-'+id,x,y,w,h,labels[id]||row[0],detail,null,false);return;}
-    const editor=id==='BTN_LAYOUT_POS'?'CLUSTER_EDITOR':id==='BTN_HUD_TO_POS'?'HUD_EDITOR':null;
-    add('action-'+id,x,y,w,h,editor?(editor==='HUD_EDITOR'?'Editor visual HUD':'Editor visual DKOMBI'):(labels[id]||e[2]||id),detail,editor?()=>open(editor):action?()=>o.action(id):null,false);
+    const editor=id==='BTN_LAYOUT_POS'||id==='BTN_NAV_TO_POS'||id==='BTN_SPEED_TO_POS'?'CLUSTER_EDITOR':id==='BTN_HUD_TO_POS'?'HUD_EDITOR':null;
+    add('action-'+id,x,y,w,h,editor?(editor==='HUD_EDITOR'?'Editor visual HUD':'Editor visual DKOMBI'):(labels[id]||e[2]||id),detail,editor?()=>{if(id==='BTN_SPEED_TO_POS')o.settings.set('posTarget','speed_overlay');else if(id==='BTN_NAV_TO_POS')o.settings.set('posTarget','turn_card');open(editor);}:action&&(!o.enabled||o.enabled(id))?()=>o.action(id):null,false);
    }
   });
-  if(index>0)add('prev',260,438,300,65,'< Anterior','',()=>{index--;},false);
-  if(index<max)add('next',1266,438,318,65,'Seguinte >','',()=>{index++;},false);
+  if(index>0)add('prev',260,438,300,65,'< Anterior','',()=>{index--;changed();},false);
+  if(index<max)add('next',1266,438,318,65,'Seguinte >','',()=>{index++;changed();},false);
   return out;
  }
  function draw(cv){
@@ -132,15 +137,19 @@ function create(o){
   // No fake touch or rotary targets on a software-only HMI path.
   const buttons=layout(own);
   if(immersive)buttons.forEach(b=>{b.y+=40;});
-  buttons.forEach(b=>card(cv,b,skin,font));
+  buttons.forEach(b=>{
+   if(choice==='mUiTexture'&&b.key.indexOf('option-')===0&&materials){const i=Number(b.key.slice(7))+index*6,option=settings.mUiTexture.options[i];if(option){theme.raised(cv,b,{light:skin==='light',graphite:skin==='carbon'});materials.preview(cv,option[0],b.x+8,b.y+8,160,b.h-19);text(cv,b.label,b.x+180,b.y+40,26,ink);if(b.active)text(cv,'Selecionado',b.x+180,b.y+66,18,quiet);return;}}
+   card(cv,b,skin,font);
+  });
   if(own&&!choice&&(page==='CLUSTER_EDITOR'||page==='HUD_EDITOR'))studio.draw(cv,270,immersive?235:195,780,282,page==='HUD_EDITOR',o.settings,o.preview?o.preview():null,text,o.record);
   if(own&&!choice&&page==='WAZE'&&o.wazeStatus){const st=o.wazeStatus()||{};text(cv,'Motor: '+String(st.state||'sem estado')+' | '+String(st.target||'--'),270,immersive?551:511,19,quiet);}
   const per=6,count=Math.max(1,Math.ceil((choice?(settings[choice].options||settings[choice].steps).length:entries().length)/per));
-  if(own&&(choice||!['MAIN','GENERAL','CLUSTER_EDITOR','HUD_EDITOR','LAYOUT_POS','WAZE'].includes(page)))text(cv,'Pagina '+(index+1)+' / '+count,780,immersive?519:479,23,quiet);
+  if(own&&(choice||!['MAIN','GENERAL','CLUSTER_EDITOR','HUD_EDITOR','LAYOUT_POS','WAZE'].includes(page)))text(cv,'Pagina '+(index+1)+' / '+count,720,immersive?568:528,19,quiet);
   cv.targets=[];
-  if(own)buttons.filter(b=>typeof b.run==='function').forEach(b=>{const run=()=>{if(!o.canSelect||o.canSelect())return b.run();};if(typeof cv.target==='function')cv.target(b.x,b.y,b.w,b.h,run,b.key,b.r);else cv.targets.push({key:b.key,x:b.x,y:b.y,w:b.w,h:b.h,r:b.r,run});});
+  const frameEpoch=epoch;
+  if(own)buttons.filter(b=>typeof b.run==='function').forEach(b=>{const run=()=>{if(frameEpoch===epoch&&(!o.canSelect||o.canSelect()))return b.run();};if(typeof cv.target==='function')cv.target(b.x,b.y,b.w,b.h,run,b.key,b.r);else cv.targets.push({key:b.key,x:b.x,y:b.y,w:b.w,h:b.h,r:b.r,run});});
   return buttons;
  }
- return {open,back,page:()=>page,layout,draw};
+ return {open,back,page:()=>page,layout,draw,state:()=>({page,index,choice}),pages:()=>Object.keys(map).filter(k=>k!=='M_HOME')};
 }
 module.exports={create,W,H};

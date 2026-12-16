@@ -83,6 +83,7 @@ jobs:
           node test/m_size_controls_test.js
           node test/m_cover_input_test.js
           node test/m_premium_ui_test.js
+          node test/m_menu_coverage_test.js
 
       - name: Set up Rust toolchain (for waze-on-cluster daemon tests)
         run: |

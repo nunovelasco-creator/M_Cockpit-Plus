@@ -1036,12 +1036,12 @@ mgu.run({
                 preview: () => renderer.layers,
                 wazeStatus: () => renderer.wazeStatus,
                 actions: premiumActions,
-                enabled: id => premiumEnabled[id] !== false,
+                enabled: id => id!=='WIDGET_CHARGING'&&premiumEnabled[id] !== false,
                 canSelect: () => !ctx.display || (ctx.display.active('M_HOME') && ctx.display.own()),
                 onPage: page => updatePremiumVisibility(page, ui.isVisible('M_HOME')),
                 action: id => {
                     const fn = premiumActions[id];
-                    if (!fn) return;
+                    if (!fn || premiumEnabled[id]===false || id==='WIDGET_CHARGING') return;
                     premiumDispatch = true;
                     try { fn({}); } finally { premiumDispatch = false; }
                 },

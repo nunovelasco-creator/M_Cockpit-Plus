@@ -2,6 +2,12 @@
 
 Independent GPL-licensed fork of [Hyperionism/idrive7-cockpit-plus v0.9.29](https://github.com/Hyperionism/idrive7-cockpit-plus/releases/tag/v0.9.29), commit `8459ae5f1b70a024cd96aac607f3f5432899b3e4`. No dependency on or modification of other custom apps.
 
+## V1.4.1 changes
+
+- Preserve originating page and pagination on selection/back, invalidate stale touch/controller callbacks when the page changes, route navigation/speed editors to the dedicated DKOMBI editor, make automatic charging status read-only, and activate custom feather mode when choosing a pixel value.
+- Preview the available carbon materials directly in the theme selector.
+- Exhaustive menu regression suite traverses pages and enumerated choices using the actual persisted Settings implementation (without the BMW SDK). Tests scope: UI routes, setting values and persistence, not physical hardware or media availability. The native fallback and existing integration suites remain mandatory.
+
 ## V1.4.0 changes
 
 - M_Tube procedural materials imported, three themes and font size selection; direct home map mode buttons (small/native-slot, large/FullView, original) and six configurable shortcut slots. No changes to the other apps.
