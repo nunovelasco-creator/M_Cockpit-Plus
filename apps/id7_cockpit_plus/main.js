@@ -1023,7 +1023,8 @@ mgu.run({
         let wazeAdvanced=null;
         try {
             wazeAdvanced=require('./m_waze_advanced').create({
-                someipBuilders:require('oap-sdk/src/someip/someipBuilders')
+                someipBuilders:require('./m_waze_sdk').resolve(ctx.someipBuilders),
+                log:ctx.log
             });
         } catch(e) { console.warn('Waze advanced unavailable:',e.message); }
         if (typeof ctx.canvas === 'function' && typeof ui.image === 'function' && ctx.spec && ctx.spec.screens) {

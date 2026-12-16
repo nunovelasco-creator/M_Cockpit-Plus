@@ -80,6 +80,17 @@ function headUnit(stage, o) {
     const WIDGETS = hu.WIDGETS = [{ spawnId: 1, big: false, size: 1, visible: true }, { spawnId: 2, big: true, size: 2, visible: true }];
     hu.widgetFn = null;
     const ctx = hu.ctx = {
+        // Bench only: typed SessionManager fixture, never copied into a release.
+        someipBuilders: { buildTypedProxy: async (iface, instance) => {
+            if (iface !== 'de.bmw.infotainment.personalization.SessionManager' || instance !== iface)
+                throw new Error('Unsupported bench typed proxy: ' + iface);
+            return {
+                init: async () => {},
+                waitUntilAvailable: async () => {},
+                currentUserAccountReference: { getValue: async () => 'bench-driver' },
+                currentUserOnChange: { subscribe: async () => 1, unsubscribe: async () => {} }
+            };
+        } },
         ui, settings, spec, dataDir: out, log, display,
         canvas: (w, h) => display.canvas(w, h),
         onTab(fn) { display.onTab = fn; },

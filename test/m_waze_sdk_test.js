@@ -1,5 +1,11 @@
 'use strict';
 const assert=require('assert');
+const {resolve}=require('../apps/id7_cockpit_plus/m_waze_sdk');
+const fixture={buildTypedProxy(){}};
+assert.strictEqual(resolve(fixture),fixture);
+assert.strictEqual(resolve(undefined,path=>{assert.strictEqual(path,'oap-sdk/src/someip/someipBuilders');return fixture;}),fixture);
+assert.throws(()=>resolve({}),/typed SDK unavailable/);
+assert.throws(()=>resolve(undefined,()=>{throw new Error('SDK absent');}),/SDK absent/);
 const {sessionReader,IFACE,INSTANCE,FIELD}=require('../apps/id7_cockpit_plus/profile_sync');
 (async()=>{
  let id='driver-one',event;
