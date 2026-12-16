@@ -24,7 +24,7 @@
 
 > Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.
 
-- **Última alteração na main:** [242f7651](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/242f765195d8ff2249b5d554bbba1ff7ed22f5e5) — 2026-12-16
+- **Última alteração na main:** [3ba8cb9c](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/3ba8cb9c66e99a893941e7e257e10a31ed895dbf) — 2026-12-16
 - **Código e histórico:** [Commits](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases) · [Testes / Actions](https://github.com/nunovelasco-creator/M_Cockpit-Plus/actions)
 - **Base upstream registada:** [8459ae5f](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
 
@@ -46,14 +46,14 @@
 
 ### Histórico recente / Recent changes
 
+- [3ba8cb9c](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/3ba8cb9c66e99a893941e7e257e10a31ed895dbf) · 2026-12-16 — Serialize README and upstream documentation jobs to prevent concurrent writes
+- [5224b1b2](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/5224b1b2d322b02b5e786a2fb3aa3577489acac6) · 2026-12-16 — docs: mirror original application documentation
+- [22d7b985](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/22d7b985d88e739434c4357404f2369f3bc2a45d) · 2026-12-16 — Mirror original README, instructions, media and attribution while retaining M modifications
 - [242f7651](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/242f765195d8ff2249b5d554bbba1ff7ed22f5e5) · 2026-12-16 — Automate README status and project homepage after changes and releases
 - [c8dc8792](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/c8dc87923cb7d87caf47d72062fcf6c319c953c4) · 2026-12-16 — Check upstream every 12 hours
 - [328922eb](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/328922eb7e9f315a943da73e5213415a38cc7a86) · 2026-12-16 — Enable immediate validation on workflow updates
 - [bcf5757d](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/bcf5757dbd651583718dacdfe9c86b16a1602089) · 2026-12-16 — Integrate validated non-overlapping upstream updates and dispatch full release build
 - [c2e47997](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/c2e47997ff08b547e3990db943cc092ed6988307) · 2026-12-16 — Track accepted Cockpit upstream commit
-- [a0f5e7a5](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/a0f5e7a5d4a53792de63514e1cda56d28ab52100) · 2026-12-16 — M&#95;Cockpit Plus 1.4.3: restore native diagnostics, approved icon and verified build archive
-- [c02d6996](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/c02d6996d3d265e6132435bd7a5396f61f761041) · 2026-12-16 — M&#95;Cockpit Plus 1.4.2: physical BMW BACK via native RHMI navigation stack
-- [83c7cd40](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/83c7cd4073ea83a8137604c87c9d85552efb286e) · 2026-12-16 — M&#95;Cockpit Plus 1.4.1: menu navigation fixes, skin previews and exhaustive settings regression gate
 
 <!-- M-DOCS:END -->
 
