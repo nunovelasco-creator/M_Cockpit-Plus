@@ -1019,6 +1019,7 @@ mgu.run({
 
         // Premium HMI runs on the normal foreground canvas; no exclusive renderer claims.
         const premiumModule = require('./m_premium_ui');
+        const wazePatchStatus=require('./m_waze_status').create();
         if (typeof ctx.canvas === 'function' && typeof ui.image === 'function' && ctx.spec && ctx.spec.screens) {
             const updatePremiumVisibility = (page, shown) => {
                 // The native fallback is also a real foreground menu. A stack
@@ -1042,6 +1043,7 @@ mgu.run({
                 record: require('./kit/record'),
                 preview: () => renderer.layers,
                 wazeStatus: () => renderer.wazeStatus,
+                wazePatchStatus: () => {wazePatchStatus.refresh();return wazePatchStatus.status();},
                 actions: premiumActions,
                 enabled: id => id!=='WIDGET_CHARGING'&&premiumEnabled[id] !== false,
                 canSelect: () => (!nativeNav||nativeNav.ready())&&(!ctx.display || (ctx.display.active(currentCanvas()) && ctx.display.own())),
