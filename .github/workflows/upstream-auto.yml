@@ -1,0 +1,165 @@
+name: M_Cockpit Plus - guarded automatic upstream integration
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: m-cockpit-upstream
+  cancel-in-progress: false
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      ready: ${{ steps.plan.outputs.ready }}
+      base: ${{ steps.plan.outputs.base }}
+      source: ${{ steps.plan.outputs.source }}
+      version: ${{ steps.plan.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Integrate only non-overlapping app and test changes
+        id: plan
+        run: |
+          set -euo pipefail
+          git clone --quiet --filter=blob:none https://github.com/Hyperionism/idrive7-cockpit-plus.git /tmp/upstream
+          python3 - <<'PY'
+          import json,os,re,subprocess
+          from pathlib import Path
+          s=json.loads(Path('upstream-sync-state.json').read_text())
+          assert s['upstream']=='Hyperionism/idrive7-cockpit-plus'
+          def git(*args):
+              return subprocess.check_output(['git','-C','/tmp/upstream',*args],text=True).strip()
+          old=s['commit']; head=git('rev-parse','HEAD')
+          git('merge-base','--is-ancestor',old,head)
+          paths=git('diff','--name-only',old,head).splitlines()
+          relevant=[p for p in paths if p.startswith(('apps/id7_cockpit_plus/','test/'))]
+          extra=[p for p in paths if p not in relevant and not p.startswith('docs/') and p not in ('README.md','LICENSE')]
+          if extra:
+              raise SystemExit('Shared infrastructure/workflow/dependencies require review: '+str(extra))
+          if not relevant:
+              print('No relevant upstream update.')
+              raise SystemExit(0)
+          manifest='apps/id7_cockpit_plus/app.json'
+          for p in relevant:
+              if p==manifest:
+                  continue
+              prior=subprocess.run(['git','-C','/tmp/upstream','show',old+':'+p],capture_output=True)
+              dest=Path(p)
+              assert not dest.is_symlink() and (not dest.exists() or dest.is_file()), 'Unexpected path '+p
+              if prior.returncode==0:
+                  assert dest.is_file() and dest.read_bytes()==prior.stdout, 'Local customization overlaps upstream: '+p
+              else:
+                  assert not dest.exists(), 'Upstream addition collides with local file: '+p
+          patch=subprocess.check_output(['git','-C','/tmp/upstream','diff','--binary',old,head,'--','apps/id7_cockpit_plus','test',':(exclude)'+manifest])
+          if patch.strip():
+              subprocess.run(['git','apply','--index','-'],input=patch,check=True)
+          p=Path(manifest)
+          local=json.loads(p.read_text()); upstream=json.loads(Path('/tmp/upstream',manifest).read_text()); previous=json.loads(git('show',old+':'+manifest))
+          assert local['title']=='M_Cockpit Plus' and local['id']==upstream['id']=='id7_cockpit_plus'
+          for key in ('requires','mguHmi','mguAppStartType'):
+              assert upstream.get(key)==previous.get(key), 'Compatibility change: '+key
+          missing=object()
+          for key in set(previous)|set(upstream):
+              if key=='version':
+                  continue
+              b=previous.get(key,missing); u=upstream.get(key,missing); l=local.get(key,missing)
+              if u==b: continue
+              if l!=b and l!=u: raise SystemExit('Manifest conflict: '+key)
+              if u is missing: local.pop(key,None)
+              else: local[key]=u
+          def semver(v):
+              assert re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v)
+              return tuple(map(int,v.split('.')))
+          a,b,c=max(semver(local['version']),semver(upstream['version']))
+          version=f'{a}.{b}.{c+1}'; local['version']=version
+          assert local['title']=='M_Cockpit Plus'
+          p.write_text(json.dumps(local,ensure_ascii=False,indent=2)+'\n')
+          subprocess.run(['git','add',manifest],check=True)
+          Path('/tmp/candidate.patch').write_bytes(subprocess.check_output(['git','diff','--cached','--binary']))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              for k,v in {'ready':'true','base':os.environ['GITHUB_SHA'],'source':head,'version':version}.items():
+                  print(f'{k}={v}',file=f)
+          PY
+      - name: Build and verify local candidate
+        if: steps.plan.outputs.ready == 'true'
+        env:
+          REQUIRE_DIST: '1'
+        run: |
+          python3 vendor/cauliflowermossgrape-idrive7-apps/kit/tools/build.py --app-root . --stub-sdk id7_cockpit_plus
+          node test/run_tests.js
+          node test/fullview_companion_test.js
+          node test/m_media_style_test.js
+          node test/menu_structure_test.js
+          node test/m_size_controls_test.js
+          node test/m_cover_input_test.js
+          node test/m_premium_ui_test.js
+          node test/m_menu_coverage_test.js
+          node test/m_native_back_test.js
+          rm -rf dist/
+          node release/build_catalog.js --repo "$GITHUB_REPOSITORY" --dry-run
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.ready == 'true'
+        with:
+          name: qualified-cockpit-patch
+          path: /tmp/candidate.patch
+          if-no-files-found: error
+          retention-days: 7
+  promote:
+    needs: qualify
+    if: needs.qualify.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE_SHA: ${{ needs.qualify.outputs.base }}
+      SOURCE_SHA: ${{ needs.qualify.outputs.source }}
+      VERSION: ${{ needs.qualify.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: qualified-cockpit-patch
+          path: candidate
+      - name: Promote validated delta and dispatch full release pipeline
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$BASE_SHA"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Version already exists; refusing overwrite"
+            exit 1
+          fi
+          git apply --index candidate/candidate.patch
+          python3 - <<'PY'
+          import json,os,re,subprocess
+          from pathlib import Path
+          assert re.fullmatch(r'[0-9a-f]{40}',os.environ['SOURCE_SHA'])
+          paths=subprocess.check_output(['git','diff','--cached','--name-only'],text=True).splitlines()
+          assert paths and all(p.startswith(('apps/id7_cockpit_plus/','test/')) for p in paths)
+          assert not any(p.endswith('/icon.png') for p in paths)
+          spec=json.loads(Path('apps/id7_cockpit_plus/app.json').read_text())
+          assert spec['title']=='M_Cockpit Plus' and spec['id']=='id7_cockpit_plus' and spec['version']==os.environ['VERSION']
+          p=Path('upstream-sync-state.json')
+          s=json.loads(p.read_text());s['commit']=os.environ['SOURCE_SHA']
+          p.write_text(json.dumps(s,indent=2)+'\n')
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add upstream-sync-state.json
+          git commit -m "Integrate qualified Cockpit upstream $SOURCE_SHA"
+          git push origin HEAD:main
+          # Pushes from GITHUB_TOKEN do not trigger another workflow; dispatch explicitly.
+          gh workflow run release.yml --ref main
