@@ -1,5 +1,24 @@
 # M_Cockpit Plus
 
+<!-- M-UPSTREAM-DOCS:BEGIN -->
+## M_Cockpit Plus — adaptação do projeto original
+
+**Origem:** [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) · [base aceite 8459ae5f1b70](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
+
+**Alterações específicas da nossa aplicação:** Identidade M, skins, menus e atalhos configuráveis, editores HUD/DKOMBI, modos de mapa e navegação BACK, mantendo as funções originais. A compatibilidade física das alterações M requer validação.
+
+**Instalação da versão M:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status). Não instalar simultaneamente a versão original com o mesmo ID.
+
+### Descrição e imagens do autor original
+
+> As imagens e instruções originais documentam o upstream; não são garantia de que o layout M ou a validação física sejam idênticos.
+
+- Consultar o README original bilingue, incluindo a descrição completa dos modos de mapa, instalação e imagens.
+
+[Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)
+
+<!-- M-UPSTREAM-DOCS:END -->
+
 <!-- M-DOCS:BEGIN -->
 ## Estado atual / Current status
 
