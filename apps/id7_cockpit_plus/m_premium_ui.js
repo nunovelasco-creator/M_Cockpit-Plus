@@ -84,7 +84,7 @@ function create(o){
   }
   if(['WAZE_ADVANCED','WAZE_PHONE','WAZE_PROFILES','WAZE_PATCHES'].includes(page)){
    const all=o.wazeAdvanced?o.wazeAdvanced.rows():[];
-   const rows=all.filter(r=>page==='WAZE_ADVANCED'?/^(display|hud-)/.test(r.id):page==='WAZE_PHONE'?/^(zoom-|card)/.test(r.id):page==='WAZE_PROFILES'?r.id==='profile':/^(cp-|aa-|restart)/.test(r.id));
+   const rows=all.filter(r=>page==='WAZE_ADVANCED'?/^(display|hud-|turn-|guidance)/.test(r.id):page==='WAZE_PHONE'?/^(zoom-|card)/.test(r.id):page==='WAZE_PROFILES'?r.id==='profile':/^(cp-|aa-|restart)/.test(r.id));
    if(confirmId){
     const r=rows.find(v=>v.id===confirmId);
     add('confirm-info',270,114,1297,94,r?r.label:'Operacao indisponivel','Confirmar operacao no servico oficial',null,false);
