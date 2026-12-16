@@ -3,8 +3,8 @@ const {WazeClusterControl,SHOWN_ON,HUD_SIZE_STEPS,ZOOM_STEP}=require('./waze_clu
 const {ProfileSync,sessionReader}=require('./profile_sync');
 function create(o){
  const log=o.log||{info(){},warn(){}};
- const control=new WazeClusterControl({log});
- const profiles=new ProfileSync({control,log,readProfile:sessionReader(o.someipBuilders,log)});
+ const control=o.control||new WazeClusterControl({log});
+ const profiles=o.profiles||new ProfileSync({control,log,readProfile:sessionReader(o.someipBuilders,log)});
  let active=false;
  control.setWriteTarget(()=>profiles.writeTarget(),w=>profiles.confirmWrite(w),()=>profiles.loading());
  control.on('refused',()=>{if(active)profiles.load();});
