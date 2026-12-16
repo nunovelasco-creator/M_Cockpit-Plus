@@ -69,10 +69,14 @@ function create(o){
    return out;
   }
   if(page==='MAIN'){
-   const modes=[['center_panel','Mapa pequeno'],['fullview_dials','Mapa grande'],['native','Mapa original']];
-   modes.forEach((v,i)=>add('map-'+v[0],270+i*438,114,420,82,v[1],o.settings.get('mapHostMode')===v[0]?'Ativo':'',()=>o.settings.set('mapHostMode',v[0]),o.settings.get('mapHostMode')===v[0]));
-   let i=0;for(let slot=1;slot<=6;slot++){const v=o.settings.get('homeShortcut'+slot);if(!v||v==='off'||!map[v])continue;add('shortcut-'+slot,270+(i%3)*438,214+Math.floor(i/3)*109,420,94,shortcutTitles[v]||titles[v]||v,'',()=>open(v),false);i++;}
+   add('dashboard-map',270,114,790,190,'Driving Experience','Mapa e FullView',()=>open('COCKPIT_NAV'),false);
+   add('dashboard-cluster',1080,114,488,58,'DKOMBI','',()=>open('CLUSTER'),false);
+   add('dashboard-hud',1080,180,488,58,'Head-Up Display','',()=>open('HUD'),false);
+   add('dashboard-media',1080,246,488,58,'Multimedia e capas','',()=>open('MEDIA_MENU'),false);
+   let i=0;for(let slot=1;slot<=6;slot++){const v=o.settings.get('homeShortcut'+slot);if(!v||v==='off'||!map[v])continue;add('shortcut-'+slot,270+(i%3)*438,318+Math.floor(i/3)*58,420,52,shortcutTitles[v]||titles[v]||v,'',()=>open(v),false);i++;}
    add('custom-home',270,438,420,62,'Personalizar atalhos','',()=>open('HOME_CONFIG'),false);
+   add('home-theme',708,438,420,62,'Temas e skins','',()=>open('APPEARANCE'),false);
+   add('home-fullview',1146,438,420,62,'FullView',o.settings.get('mapHostMode')==='fullview_dials'?'Ativo':'Inativo',()=>o.settings.set('mapHostMode',o.settings.get('mapHostMode')==='fullview_dials'?'center_panel':'fullview_dials'),o.settings.get('mapHostMode')==='fullview_dials');
    return out;
   }
   if(page==='GENERAL'&&index===0){add('appearance',270,114,640,94,'Aspeto e skins','Tema, fundo e letra',()=>open('APPEARANCE'),false);add('home-config',927,114,640,94,'Pagina inicial','Escolher os atalhos',()=>open('HOME_CONFIG'),false);add('diag',270,219,640,94,'Diagnostico','Estado dos modulos',()=>open('DIAG'),false);add('system-config',927,219,640,94,'Sistema','Ativacao e unidades',()=>{index=1;changed();},false);return out;}
