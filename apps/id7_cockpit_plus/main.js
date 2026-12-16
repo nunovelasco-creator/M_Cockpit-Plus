@@ -1020,8 +1020,16 @@ mgu.run({
         // Premium HMI runs on the normal foreground canvas; no exclusive renderer claims.
         const premiumModule = require('./m_premium_ui');
         const wazePatchStatus=require('./m_waze_status').create();
+        let wazeAdvanced=null;
+        try {
+            wazeAdvanced=require('./m_waze_advanced').create({
+                someipBuilders:require('oap-sdk/src/someip/someipBuilders'),
+                parked:()=>{const t=hub.snapshot(Date.now());return t.stage==='P'&&typeof t.speedKmh==='number'&&t.speedKmh===0;}
+            });
+        } catch(e) { console.warn('Waze advanced unavailable:',e.message); }
         if (typeof ctx.canvas === 'function' && typeof ui.image === 'function' && ctx.spec && ctx.spec.screens) {
             const updatePremiumVisibility = (page, shown) => {
+                if(wazeAdvanced)wazeAdvanced.visible(Boolean(shown&&['WAZE_ADVANCED','WAZE_PHONE','WAZE_PROFILES','WAZE_PATCHES'].includes(page)));
                 // The native fallback is also a real foreground menu. A stack
                 // change away from a premium canvas must not disable its diagnostics.
                 mainVisible = (shown && page === 'MAIN') || ui.isVisible('MAIN');
@@ -1043,6 +1051,7 @@ mgu.run({
                 record: require('./kit/record'),
                 preview: () => renderer.layers,
                 wazeStatus: () => renderer.wazeStatus,
+                wazeAdvanced,
                 wazePatchStatus: () => {wazePatchStatus.refresh();return wazePatchStatus.status();},
                 actions: premiumActions,
                 enabled: id => id!=='WIDGET_CHARGING'&&premiumEnabled[id] !== false,
@@ -1099,7 +1108,8 @@ mgu.run({
 
         tick(Date.now(), true);
 
-        ctx.stop = runtime.cleanup;
-        return runtime.cleanup;
+        const cleanup=()=>{if(wazeAdvanced)wazeAdvanced.close();return runtime.cleanup();};
+        ctx.stop = cleanup;
+        return cleanup;
     },
 });
