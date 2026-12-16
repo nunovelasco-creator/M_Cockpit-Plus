@@ -6,7 +6,7 @@ on:
     paths:
       - '.github/workflows/upstream-auto.yml'
   schedule:
-    - cron: '41 6 * * *'
+    - cron: '41 6,18 * * *'
 permissions:
   contents: read
 concurrency:
