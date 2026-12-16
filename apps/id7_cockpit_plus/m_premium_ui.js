@@ -6,7 +6,7 @@ const studio=require('./m_layout_studio');
 const W=1600,H=520;
 const virtual={APPEARANCE:{settings:['mUiSkin','mUiTexture','mUiFont']},HOME_CONFIG:{settings:['homeShortcut1','homeShortcut2','homeShortcut3','homeShortcut4','homeShortcut5','homeShortcut6']},WAZE:{settings:['mapHostMode','nativeMapZoom','mapBezelFeather','mapBezelFeatherCustomPx','clusterTurnCard','clusterEtaPill']},CLUSTER_EDITOR:{settings:[]},HUD_EDITOR:{settings:[]}};
 Object.assign(virtual,{
- WAZE_SERVICE:{settings:[]},
+ WAZE_SERVICE:{settings:[]},WAZE_ADVANCED:{settings:[]},WAZE_PHONE:{settings:[]},WAZE_PROFILES:{settings:[]},WAZE_PATCHES:{settings:[]},
  WAZE_MAP:{settings:['mapHostMode','nativeMapZoom','mapBezelFeather','mapBezelFeatherCustomPx']},
  WAZE_CLUSTER:{settings:['clusterTurnCard','turnCardTriggerM','turnCardAlign','turnCardScale','turnCardTextOffsetX','turnCardPlate','clusterEtaPill','etaPillScale','etaPillPlate']},
  WAZE_HUD:{settings:['hudNavMode','hudHeadway','hudLine1','hudLine2','hudLine3']}
@@ -15,7 +15,7 @@ const shortcutTitles={off:'Oculto',CLUSTER:'DKOMBI',HUD:'HUD',MEDIA_MENU:'Multim
 const pages=['MAIN','CLUSTER','HUD','WAZE','MEDIA_MENU','GENERAL'];
 const railNames=['Inicio','DKOMBI','HUD','Waze','Multimedia','Definicoes'];
 const titles={APPEARANCE:'Aspeto e skins',HOME_CONFIG:'Personalizar pagina inicial',WAZE:'Waze on Dash',CLUSTER_EDITOR:'Editor visual DKOMBI',HUD_EDITOR:'Editor visual HUD',MAIN:'Centro de controlo',GENERAL:'Sistema e configuracao',UNITS:'Unidades e limites',ALERTS:'Teste de avisos',CLUSTER:'DKOMBI - configuracao',COCKPIT_NAV:'Mapa e FullView',NAV_GUIDE:'Navegacao e chegada',SPEED_MENU:'Velocimetro',MEDIA_MENU:'Multimedia e capas',TRIP_MENU:'Computador de bordo',VITALS_MENU:'Instrumentos e dados',LAYOUT_POS:'Posicao e tamanho',HUD:'Head-Up Display',DIAG:'Diagnostico em tempo real'};
-Object.assign(titles,{WAZE_SERVICE:'Waze - Servicos oficiais',WAZE_MAP:'Waze - Mapa',WAZE_CLUSTER:'Waze - DKOMBI',WAZE_HUD:'Waze - HUD'});
+Object.assign(titles,{WAZE_ADVANCED:'Waze - Controlos oficiais',WAZE_PHONE:'Waze - Telefone',WAZE_PROFILES:'Waze - Perfis BMW',WAZE_PATCHES:'Waze - Patches',WAZE_SERVICE:'Waze - Servicos oficiais',WAZE_MAP:'Waze - Mapa',WAZE_CLUSTER:'Waze - DKOMBI',WAZE_HUD:'Waze - HUD'});
 const labels={TAB_GENERAL:'Sistema',TAB_CLUSTER:'DKOMBI',TAB_HUD:'HUD',BTN_DIAG:'Diagnostico',BTN_COCKPIT_NAV:'Mapa e FullView',BTN_NAV_GUIDE:'Navegacao e ETA',BTN_SPEED_MENU:'Velocimetro',BTN_MEDIA_MENU:'Multimedia e capas',BTN_TRIP_MENU:'BC e pneus',BTN_VITALS_MENU:'Instrumentos',BTN_LAYOUT_POS:'Posicao e tamanho',BTN_POS_LEFT:'- X',BTN_POS_RIGHT:'+ X',BTN_POS_UP:'- Y',BTN_POS_DOWN:'+ Y',BTN_SIZE_MINUS:'-',BTN_SIZE_PLUS:'+',BTN_SIZE_RESET:'Repor tamanho',BTN_POS_RESET_ONE:'Repor posicao',BTN_POS_RESET_ALL:'Repor todas as posicoes',BTN_MEDIA_REFRESH:'Atualizar capa',BTN_MEDIA_STOCK:'Cartao BMW + mapa nativo',BTN_MEDIA_FULLVIEW:'FullView + cartao M',BTN_SPEED_TO_POS:'Ajustar posicao e tamanho',BTN_NAV_TO_POS:'Ajustar posicao',BTN_HUD_TO_POS:'Ajustar HUD',BTN_MAP_TO_POS:'Ajustar mapa',BTN_UNITS_MENU:'Unidades e limites',BTN_ALERTS_MENU:'Teste de avisos'};
 const settingLabels={mUiSkin:'Tema da interface',mUiTexture:'Material do fundo',mUiFont:'Tamanho da letra',homeShortcut1:'Atalho 1',homeShortcut2:'Atalho 2',homeShortcut3:'Atalho 3',homeShortcut4:'Atalho 4',homeShortcut5:'Atalho 5',homeShortcut6:'Atalho 6',enabled:'Ativar M_Cockpit Plus',displayTarget:'Ecras de destino',uiLanguage:'Idioma',widgetMedia:'Cartao multimedia',mediaBackdrop:'Fundo com capa',mediaBackdropTransparency:'Transparencia do fundo (%)',mediaMStyle:'Estilo carbono M',mediaShowAlbum:'Mostrar album',widgetTrip:'Consumos e viagem',widgetTpms:'Estado do veiculo e pneus',hudNavMode:'Navegacao no HUD',hudHeadway:'Distancia ao veiculo da frente',hudLine1:'HUD - linha superior',hudLine2:'HUD - linha central',hudLine3:'HUD - linha inferior',cabinTempDisplay:'Temperatura do habitaculo',hvSocGauge:'Carga da bateria HV',cornerRightDisplay:'Indicador inferior direito',cornerLeftDisplay:'Temperaturas inferiores',belowSpeedLine1:'Abaixo da velocidade - linha 1',belowSpeedLine2:'Abaixo da velocidade - linha 2',belowSpeedPlate:'Fundo abaixo da velocidade',gearDisplay:'Indicador de mudanca',brakeIndicator:'Indicador de travagem',iceChargeBar:'Carga da bateria pelo motor',smartAlerts:'Avisos de anomalias',unitSystem:'Sistema de unidades',tempUnit:'Unidade de temperatura',evEffUnit:'Consumo eletrico',fuelEffUnit:'Consumo de combustivel',pressUnit:'Unidade de pressao',vehicle:'Tipo de veiculo',coldOilC:'Limite de aquecimento do oleo',oilWarnC:'Aviso de temperatura do oleo',coolantWarnC:'Aviso de liquido de refrigeracao',gearboxWarnC:'Aviso de temperatura da caixa',mapHostMode:'Modo do mapa e cartao BMW',nativeMapZoom:'Zoom do mapa nativo',mapBezelFeather:'Transparencia nas margens',mapBezelFeatherCustomPx:'Largura da margem em px',clusterTurnCard:'Cartao de navegacao',turnCardTriggerM:'Distancia de ativacao',turnCardAlign:'Alinhamento do cartao',turnCardScale:'Tamanho da navegacao',turnCardTextOffsetX:'Posicao horizontal do texto',turnCardPlate:'Fundo da navegacao',clusterEtaPill:'Cartao de chegada ETA',etaPillScale:'Tamanho ETA',etaPillPlate:'Fundo ETA',clusterSpeedOverlay:'Velocimetro digital',speedDisplayOffset:'Desvio de velocidade',speedFontStyle:'Tipo de letra',speedScale:'Tamanho do velocimetro',speedPlate:'Fundo do velocimetro',posTarget:'Elemento a ajustar',posStep:'Passo do movimento',demo:'Modo demonstracao'};
 const valueLabels={on:'Ativo',off:'Inativo',both:'DKOMBI + HUD',cluster:'DKOMBI',hud:'HUD',auto:'Automatico',fullview_dials:'FullView',center_panel:'Mapa central',native:'Original BMW',compact:'85%',standard:'100%',large:'115%',xlarge:'130%',turn_card:'Cartao de navegacao',turn_card_text:'Texto de navegacao',eta_pill:'Cartao ETA',speed_overlay:'Velocimetro digital',gear_d:'Mudanca',cluster_all:'DKOMBI',hud_all:'HUD',map_zoom:'Zoom mapa nativo',map_fade:'Margem FullView','2':'2 px','10':'10 px','30':'30 px'};
@@ -40,20 +40,20 @@ function card(cv,b,skin,font){
  if(b.detail)text(cv,fit(b.detail,Math.max(3,Math.floor((b.w-40)/9))),b.x+20,b.y+b.h*.76,19,skin==='light'?'#456079':'#9fb5c8');
 }
 function create(o){
- let page='MAIN',index=0,stack=[],choice=null,choiceReturn=0,epoch=0;
+ let page='MAIN',index=0,stack=[],choice=null,choiceReturn=0,epoch=0,confirmId=null;
  function changed(){epoch++;}
  const materials=o.record?texture.create(o.record,o.dropImage):null;
  const map=Object.assign({},virtual);o.spec.screens.filter(s=>s.kind!=='canvas').forEach(s=>map[s.name]=s);
  const settings={};(o.spec.settings||[]).forEach(s=>settings[s.key]=s);
  function prepare(next){if(next==='HUD_EDITOR'&&o.settings.get('posTarget')!=='hud_all')o.settings.set('posTarget','hud_all');if(next==='CLUSTER_EDITOR'&&!['turn_card','turn_card_text','eta_pill','speed_overlay','gear_d','cluster_all'].includes(o.settings.get('posTarget')))o.settings.set('posTarget','turn_card');}
- function notify(){changed();if(o.onPage)o.onPage(page);}
+ function notify(){confirmId=null;changed();if(o.onPage)o.onPage(page);}
  function depth(){return stack.length+(choice?1:0);}
  function open(next){if(!map[next])return;if(next===page&&!choice)return;if(next!==page&&!choice&&o.nativeHistory&&depth()>=8)return;
  const priorTarget=o.settings.get('posTarget');if(next!==page)stack.push({page,index:choice?choiceReturn:index,target:priorTarget});choice=null;prepare(next);page=next;index=0;notify();}
  function pop(){if(choice){choice=null;index=choiceReturn;return true;}if(!stack.length)return false;
  const prev=stack.pop();page=prev.page;index=prev.index;if(['CLUSTER_EDITOR','HUD_EDITOR','LAYOUT_POS'].includes(page)&&prev.target!==o.settings.get('posTarget'))o.settings.set('posTarget',prev.target);prepare(page);return true;}
  function restoreDepth(d){let did=false;while(depth()>d){if(!pop())break;did=true;}if(d===0&&page!=='MAIN'&&!stack.length){page='MAIN';index=0;choice=null;did=true;}if(did)notify();}
- function back(){if(pop()){notify();return;}if(page!=='MAIN'){page='MAIN';index=0;notify();}else o.close();}
+ function back(){if(confirmId){confirmId=null;changed();return;}if(pop()){notify();return;}if(page!=='MAIN'){page='MAIN';index=0;notify();}else o.close();}
  function root(next){if(o.nativeHistory){open(next);return;}stack=[];page='MAIN';open(next);stack=[];}
  function entries(){const sc=map[page]||map.MAIN;return (sc.items||[]).concat(Array.isArray(sc.settings)?sc.settings:[]).filter(e=>!Array.isArray(e)||e[0]!=='header');}
  function settingValue(k){const v=o.settings.get(k);if(typeof v==='boolean')return v?'Ativo':'Inativo';return (k.indexOf('homeShortcut')===0?shortcutTitles[v]:null)||valueLabels[String(v)]||(typeof o.settings.display==='function'?o.settings.display(k):String(v));}
@@ -82,15 +82,35 @@ function create(o){
    add('custom-home',270,438,420,62,'Personalizar atalhos','',()=>open('HOME_CONFIG'),false);
    return out;
   }
+  if(['WAZE_ADVANCED','WAZE_PHONE','WAZE_PROFILES','WAZE_PATCHES'].includes(page)){
+   const all=o.wazeAdvanced?o.wazeAdvanced.rows():[];
+   const rows=all.filter(r=>page==='WAZE_ADVANCED'?/^(display|hud-)/.test(r.id):page==='WAZE_PHONE'?/^(zoom-|card)/.test(r.id):page==='WAZE_PROFILES'?r.id==='profile':/^(cp-|aa-|restart)/.test(r.id));
+   if(confirmId){
+    const r=rows.find(v=>v.id===confirmId);
+    add('confirm-info',270,114,1297,94,r?r.label:'Operacao indisponivel','Confirmar apenas com veiculo estacionado',null,false);
+    add('cancel',270,219,640,94,'Cancelar','',()=>{confirmId=null;changed();},false);
+    add('confirm',927,219,640,94,'Confirmar','',r&&r.enabled?()=>{o.wazeAdvanced.execute(r.id,true);confirmId=null;changed();}:null,false);
+    return out;
+   }
+   const max=Math.max(0,Math.ceil(rows.length/6)-1);index=Math.min(index,max);
+   rows.slice(index*6,index*6+6).forEach((r,i)=>{add('official-'+r.id,270+(i%2)*657,114+Math.floor(i/2)*105,640,94,r.label,r.detail,r.enabled?()=>{if(r.confirm){confirmId=r.id;changed();}else o.wazeAdvanced.execute(r.id);}:null,false);out[out.length-1].disabled=!r.enabled;});
+   if(index>0)add('prev',270,438,300,65,'< Anterior','',()=>{index--;changed();},false);
+   if(index<max)add('next',1266,438,318,65,'Seguinte >','',()=>{index++;changed();},false);
+   return out;
+  }
   if(page==='WAZE_SERVICE'){
    const st=o.wazePatchStatus?o.wazePatchStatus():{},aa=st.aa||{},wifi=st.wifi||{};
    const rows=[['CarPlay',st.carplay||st.state],['Android Auto',aa.state],['Densidade AA',aa.runDpi||aa.dpi],['Wi-Fi',wifi.band?wifi.band+' GHz':'--'],['Ativacao pendente',st.pending||aa.pending||'--'],['Estado / erro',st.reason||aa.error||st.state]];
    rows.forEach((v,i)=>add('service-'+i,270+(i%2)*657,114+Math.floor(i/2)*105,640,94,v[0],String(v[1]||'--'),null,false));
+   add('advanced-link',270,438,640,65,'Controlos oficiais','',()=>open('WAZE_ADVANCED'),false);add('phone-link',927,438,640,65,'Telefone e perfis','',()=>open('WAZE_PHONE'),false);
    return out;
   }
   if(page==='WAZE'){
    const links=[['WAZE_MAP','Mapa e FullView','Modo, zoom e margens'],['WAZE_CLUSTER','DKOMBI','Navegacao e ETA'],['WAZE_HUD','HUD','Navegacao e linhas'],['CLUSTER_EDITOR','Editor DKOMBI','Posicao e tamanho'],['HUD_EDITOR','Editor HUD','Posicao'],['WAZE_SERVICE','Servicos oficiais','Android Auto, CarPlay e patches']];
-   links.forEach((v,i)=>add('waze-'+v[0],270+(i%2)*657,114+Math.floor(i/2)*105,640,94,v[1],v[2],()=>open(v[0]),false));
+   links.push(['WAZE_PROFILES','Perfis BMW','Perfil individual'],['WAZE_PATCHES','Patches','Aplicar e repor'],['WAZE_PHONE','Telefone','Zoom e cartao AA'],['WAZE_ADVANCED','Controlos oficiais','Destino e HUD']);
+   const max=Math.ceil(links.length/6)-1;index=Math.min(index,max);
+   links.slice(index*6,index*6+6).forEach((v,i)=>add('waze-'+v[0],270+(i%2)*657,114+Math.floor(i/2)*105,640,94,v[1],v[2],()=>open(v[0]),false));
+   if(index>0)add('prev',270,438,300,65,'< Anterior','',()=>{index--;changed();},false);if(index<max)add('next',1266,438,318,65,'Seguinte >','',()=>{index++;changed();},false);
    return out;
   }
   if(page==='GENERAL'&&index===0){add('appearance',270,114,640,94,'Aspeto e skins','Tema, fundo e letra',()=>open('APPEARANCE'),false);add('home-config',927,114,640,94,'Pagina inicial','Escolher os atalhos',()=>open('HOME_CONFIG'),false);add('diag',270,219,640,94,'Diagnostico','Estado dos modulos',()=>open('DIAG'),false);add('system-config',927,219,640,94,'Sistema','Ativacao e unidades',()=>{index=1;changed();},false);return out;}
