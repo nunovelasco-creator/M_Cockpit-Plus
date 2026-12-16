@@ -11,7 +11,7 @@ function create(o){
  control.patch.on('connect',()=>{if(active)profiles.load();});
  function visible(on){if(active===on)return;active=on;if(on){profiles.start();control.open();}else{control.close();profiles.stop();}}
  function rows(){
-  const row=(id,label,detail,allowed,fn,confirm=false)=>({id,label,detail:String(detail==null?'--':detail),enabled:active&&allowed,run:()=>{if(active&&allowed&&(!confirm||o.parked()))fn();},confirm});
+  const row=(id,label,detail,allowed,fn,confirm=false)=>({id,label,detail:String(detail==null?'--':detail),enabled:active&&allowed,run:()=>{if(active&&allowed)fn();},confirm});
   const p=profiles.settled();
   return [
    row('display','Destino do mapa',control.shownOn(),p&&control.canChooseShownOn(),()=>{const i=SHOWN_ON.indexOf(control.shownOn());control.showOn(SHOWN_ON[(i+1)%SHOWN_ON.length]);}),
@@ -23,11 +23,11 @@ function create(o){
    row('zoom-plus','Zoom AA +',control.zoomText(),control.canZoom(1),()=>control.zoom(1)),
    row('zoom-minus','Zoom AA -',control.zoomText(),control.canZoom(-1),()=>control.zoom(-1)),
    row('card','Cartao AA',control.cardText(),control.canToggleCard(),()=>control.toggleCard()),
-   row('cp-apply','Aplicar patch CarPlay',control.mapText(),control.canEnable()&&o.parked(),()=>control.enableMap(),true),
-   row('cp-revert','Repor CarPlay',control.mapText(),control.canDisable()&&o.parked(),()=>control.disableMap(),true),
-   row('aa-apply','Aplicar patch AA',control.aaStatusText(),control.canEnableAa()&&o.parked(),()=>control.enableAa(),true),
-   row('aa-revert','Repor Android Auto',control.aaStatusText(),control.canDisableAa()&&o.parked(),()=>control.disableAa(),true),
-   row('restart','Reiniciar MGU',control.restartText(),control.canRestart()&&o.parked(),()=>control.requestRestart(),true)
+   row('cp-apply','Aplicar patch CarPlay',control.mapText(),control.canEnable(),()=>control.enableMap(),true),
+   row('cp-revert','Repor CarPlay',control.mapText(),control.canDisable(),()=>control.disableMap(),true),
+   row('aa-apply','Aplicar patch AA',control.aaStatusText(),control.canEnableAa(),()=>control.enableAa(),true),
+   row('aa-revert','Repor Android Auto',control.aaStatusText(),control.canDisableAa(),()=>control.disableAa(),true),
+   row('restart','Reiniciar MGU',control.restartText(),control.canRestart(),()=>control.requestRestart(),true)
   ];
  }
  function execute(id,confirmed=false){const r=rows().find(x=>x.id===id);if(r&&r.enabled&&(!r.confirm||confirmed))r.run();}
