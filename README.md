@@ -34,7 +34,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 > Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Latest change on main:** [b6338dee](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/b6338dee3cd418b1b66926a5ce0d01902be679b5) — 2026-12-17
+- **Latest change on main:** [7f41fdbf](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/7f41fdbff7d2cd61b58d0412647c6cf936a9d0b1) — 2026-12-17
 - **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_Cockpit-Plus/actions)
 - **Recorded upstream baseline:** [8459ae5f](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
 
@@ -56,6 +56,7 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 ### Recent changes
 
+- [7f41fdbf](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/7f41fdbff7d2cd61b58d0412647c6cf936a9d0b1) · 2026-12-17 — Align Cockpit Plus HD package version across release manifests
 - [b6338dee](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/b6338dee3cd418b1b66926a5ce0d01902be679b5) · 2026-12-17 — Qualify approved HD launcher icon without relaxing functional checks
 - [3d54dab0](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/3d54dab047bd468142f0d30c4e31a4685fd642d7) · 2026-12-17 — Qualify approved HD icon as new immutable 1.4.4 package
 - [7f03e3e0](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/7f03e3e0cbb873cd938a2d640edd37d786a0880b) · 2026-12-17 — Integrate approved M&#95;STORE HD 352px launcher icon
@@ -63,7 +64,6 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 - [b8204912](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/b820491266400bda9c206df8464ea71158f6a6c5) · 2026-12-17 — docs: use English-only README content and templates
 - [1f366017](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/1f366017bb7f66d57903a969627490f4a062c47c) · 2026-12-17 — docs: use English-only README content and templates
 - [b5e7ee5b](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/b5e7ee5b685fe19051f00c25836a5becc298a07c) · 2026-12-17 — docs: use English-only README content and templates
-- [e827f7a8](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/e827f7a855eef874fb61703d60e7279f82284cf5) · 2026-12-17 — docs: record verified M&#95;STORE distribution status
 
 <!-- M-DOCS:END -->
 
