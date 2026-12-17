@@ -1,8 +1,8 @@
-# Documentação original — M_Cockpit Plus
+# Original documentation — M_Cockpit Plus
 
-Origem: [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) · [commit 8459ae5f1b70](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
+Upstream: [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) · [commit 8459ae5f1b70](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
 
-> Reprodução da documentação original. Nomes, instruções e afirmações de validação referem-se à aplicação do autor original, não à versão M. Para instalar a versão M, utilizar o catálogo M_STORE. Créditos e licenças mantidos.
+> Copy of the original documentation. Names, instructions and validation statements refer to the original application, not the M edition. Install the M edition using M_STORE. Credits and licenses retained.
 
 <img src="media/8459ae5f1b70/apps/id7_cockpit_plus/icon.png" width="76" align="right" alt="Cockpit+">
 

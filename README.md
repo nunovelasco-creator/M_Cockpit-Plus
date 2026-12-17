@@ -19,11 +19,11 @@ The live catalog takes precedence over this dated snapshot. Catalog inclusion do
 
 **Installing the M edition:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status). Do not install the original edition with the same ID at the same time.
 
-### Original author's description and screenshots
+### Original description and screenshots
 
 > Original screenshots and instructions describe the upstream project; they do not establish identical M layouts or physical validation.
 
-- See the original README for full map-mode descriptions, installation instructions and screenshots.
+- See the original README for full descriptions, installation instructions and screenshots.
 
 [Full original documentation and instructions](docs/upstream/README.md) · [Original license](docs/upstream/LICENSE.original)
 
