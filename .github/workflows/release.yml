@@ -26,6 +26,7 @@ concurrency:
 
 jobs:
   release:
+    if: github.ref != 'refs/heads/candidate/v2-premium-redesign'
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository

@@ -48,3 +48,82 @@ jobs:
         run: |
           rm -rf dist/
           node release/build_catalog.js --repo "${{ github.repository }}" --dry-run
+
+      - name: Set up Rust toolchain (for waze-on-cluster daemon tests)
+        if: github.ref == 'refs/heads/candidate/v2-premium-redesign'
+        run: |
+          rustup toolchain install 1.90.0 --profile minimal --component clippy
+
+      - name: Fetch, patch & build open-source native MGU components (cluster-render, waze-on-cluster, robertn_waze_cluster)
+        if: github.ref == 'refs/heads/candidate/v2-premium-redesign'
+        run: |
+          rm -rf /tmp/up && mkdir -p /tmp/up
+          git clone -q https://github.com/robertnisipeanu/idrive-apps.git /tmp/up/idrive-apps
+          git -C /tmp/up/idrive-apps checkout -q -B main "$(node -e "console.log(require('./native/fullview-patch.js').UPSTREAM_PINS.idriveAppsCommit)")"
+          git -C /tmp/up/idrive-apps tag --no-merged HEAD | xargs -r git -C /tmp/up/idrive-apps tag -d
+
+          node native/fullview-patch.js --idrive-apps /tmp/up/idrive-apps
+
+          git -C /tmp/up/idrive-apps -c user.name="ci" -c user.email="ci@local" commit -q -am "Apply Cockpit+ FullView 1632x720 patch"
+
+          # Verify C++, Node & Rust daemon tests after applying FullView patches
+          make -C /tmp/up/idrive-apps/native/cluster-render test
+          make -C /tmp/up/idrive-apps/native/waze-on-cluster test
+
+          # Build head-unit Ubuntu 18.04 Docker targets & MGU Store tarballs (retry on transient Ubuntu 18.04 apt mirror errors)
+          for attempt in 1 2 3; do
+            if (cd /tmp/up/idrive-apps && node release/release.js build cluster-render waze-on-cluster robertn_waze_cluster); then
+              break
+            fi
+            [ "$attempt" -eq 3 ] && exit 1
+            echo "::warning::idrive-apps Docker build attempt ${attempt} failed; retrying in 5s..."
+            sleep 5
+          done
+
+          ls -lh /tmp/up/idrive-apps/release/out
+
+      - name: Build unified no-SDK release packages & Schema 2 catalog
+        if: github.ref == 'refs/heads/candidate/v2-premium-redesign'
+        run: |
+          rm -rf dist/
+          EXTRA_CATS="/tmp/up/idrive-apps/release/out/catalog.json"
+          node release/build_catalog.js \
+            --repo "${{ github.repository }}" \
+            --tag "v2.0.0" \
+            --extra-catalog "${EXTRA_CATS}"
+          ls -lh dist/
+
+
+      - name: Record candidate binary hashes (no publishing)
+        if: github.ref == 'refs/heads/candidate/v2-premium-redesign'
+        run: |
+          cd dist
+          sha256sum *.tgz > SHA256SUMS
+          cat SHA256SUMS
+          printf '%s\n' "$GITHUB_SHA" > SOURCE_COMMIT
+          printf '%s\n' 'Offline candidate; not an online Store catalog. Existing compatible idrive7-renderd and head-unit donor SDK required. Physical G31 validation pending.' > INSTALLATION_STATUS.txt
+
+      - name: Encrypt candidate bundle if a private passphrase is configured
+        id: encrypted_candidate
+        if: github.ref == 'refs/heads/candidate/v2-premium-redesign'
+        env:
+          CANDIDATE_PASSPHRASE: ${{ secrets.M_COCKPIT_PRIVATE_BUILD_PASSPHRASE }}
+        run: |
+          if [ -z "$CANDIDATE_PASSPHRASE" ]; then
+            echo "::warning::No private build passphrase configured; binary upload intentionally skipped on public repository."
+            exit 0
+          fi
+          set -o pipefail
+          cd dist
+          tar -czf - -- *.tgz SHA256SUMS SOURCE_COMMIT INSTALLATION_STATUS.txt | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 --symmetric --cipher-algo AES256 --output "$RUNNER_TEMP/m-cockpit-plus-2.0.0.tar.gz.gpg" 3<<<"$CANDIDATE_PASSPHRASE"
+          test -s "$RUNNER_TEMP/m-cockpit-plus-2.0.0.tar.gz.gpg"
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload encrypted candidate only
+        if: github.ref == 'refs/heads/candidate/v2-premium-redesign' && steps.encrypted_candidate.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: m-cockpit-plus-2.0.0-encrypted-candidate
+          path: ${{ runner.temp }}/m-cockpit-plus-2.0.0.tar.gz.gpg
+          if-no-files-found: error
+          retention-days: 7

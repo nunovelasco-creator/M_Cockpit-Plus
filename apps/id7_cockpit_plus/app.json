@@ -2,7 +2,7 @@
   "id": "id7_cockpit_plus",
   "title": "M_Cockpit Plus",
   "description": "M_Cockpit Plus — structured native menus, size and position controls, extended album art support",
-  "version": "1.4.3",
+  "version": "2.0.0",
   "autostart": true,
   "license": "GPL-3.0-only",
   "vendor": "idrive7-cockpit-plus",
