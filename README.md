@@ -1,60 +1,60 @@
 # M_Cockpit Plus
 
 <!-- M-DISTRIBUTION:BEGIN -->
-## Distribuição M_STORE / M_STORE distribution
+## M_STORE distribution
 
-**Estado verificado em 17-12-2026:** Aplicação retirada do catálogo por decisão do proprietário. V2.0 em desenvolvimento, sem autorização de distribuição até validação privada. Os componentes auxiliares retidos no catálogo não equivalem à publicação da aplicação.
+**Status checked on 2026-12-17:** Withdrawn by the owner. V2.0 is under development and not authorized for distribution until private validation. Retained helper components do not constitute distribution of the app.
 
-[Catálogo atual](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Estado da sincronização](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Política de integração e documentação](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
+[Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration and documentation policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
 
-O catálogo atual prevalece sobre este registo datado. A inclusão no catálogo não constitui validação física no MGU.
+The live catalog takes precedence over this dated snapshot. Catalog inclusion does not establish physical MGU validation.
 <!-- M-DISTRIBUTION:END -->
 
 <!-- M-UPSTREAM-DOCS:BEGIN -->
-## M_Cockpit Plus — adaptação do projeto original
+## M_Cockpit Plus — adaptation of the original project
 
-**Origem:** [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) · [base aceite 8459ae5f1b70](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
+**Upstream:** [Hyperionism/idrive7-cockpit-plus](https://github.com/Hyperionism/idrive7-cockpit-plus) · [accepted baseline 8459ae5f1b70](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
 
-**Alterações específicas da nossa aplicação:** Identidade M, skins, menus e atalhos configuráveis, editores HUD/DKOMBI, modos de mapa e navegação BACK, mantendo as funções originais. A compatibilidade física das alterações M requer validação.
+**M-specific changes:** M identity, skins, configurable menus and shortcuts, HUD/DKOMBI editors, map modes and BACK navigation, retaining original functions. Physical compatibility of M changes requires validation.
 
-**Instalação da versão M:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status). Não instalar simultaneamente a versão original com o mesmo ID.
+**Installing the M edition:** [M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status). Do not install the original edition with the same ID at the same time.
 
-### Descrição e imagens do autor original
+### Original author's description and screenshots
 
-> As imagens e instruções originais documentam o upstream; não são garantia de que o layout M ou a validação física sejam idênticos.
+> Original screenshots and instructions describe the upstream project; they do not establish identical M layouts or physical validation.
 
-- Consultar o README original bilingue, incluindo a descrição completa dos modos de mapa, instalação e imagens.
+- See the original README for full map-mode descriptions, installation instructions and screenshots.
 
-[Documentação e instruções originais completas](docs/upstream/README.md) · [Licença original](docs/upstream/LICENSE.original)
+[Full original documentation and instructions](docs/upstream/README.md) · [Original license](docs/upstream/LICENSE.original)
 
 <!-- M-UPSTREAM-DOCS:END -->
 
 <!-- M-DOCS:BEGIN -->
-## Estado atual / Current status
+## Current status
 
-> Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.
+> Automatically generated from source, releases and catalog. This does not imply physical MGU validation. The descriptive sections below preserve project history.
 
-- **Última alteração na main:** [e827f7a8](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/e827f7a855eef874fb61703d60e7279f82284cf5) — 2026-12-17
-- **Código e histórico:** [Commits](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases) · [Testes / Actions](https://github.com/nunovelasco-creator/M_Cockpit-Plus/actions)
-- **Base upstream registada:** [8459ae5f](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
+- **Latest change on main:** [e827f7a8](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/e827f7a855eef874fb61703d60e7279f82284cf5) — 2026-12-17
+- **Code and history:** [Commits](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases) · [Tests / Actions](https://github.com/nunovelasco-creator/M_Cockpit-Plus/actions)
+- **Recorded upstream baseline:** [8459ae5f](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
 
-### Versões no código / Source versions
+### Source versions
 
-| Componente | Versão | Fonte |
+| Component | Version | Source |
 |---|---|---|
-| M&#95;Cockpit Plus | 1.4.3 | [Manifesto](https://github.com/nunovelasco-creator/M_Cockpit-Plus/blob/main/apps/id7_cockpit_plus/app.json) |
+| M&#95;Cockpit Plus | 1.4.3 | [Manifest](https://github.com/nunovelasco-creator/M_Cockpit-Plus/blob/main/apps/id7_cockpit_plus/app.json) |
 
-### Publicações recentes / Recent releases
+### Recent releases
 
 - [v1.4.3](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases/tag/v1.4.3) — 2026-12-16
 - [v1.3.0](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases/tag/v1.3.0) — 2026-12-15
 - [v1.2.2](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases/tag/v1.2.2) — 2026-12-15
 - [v1.2.1](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases/tag/v1.2.1) — 2026-12-15
 - [v1.2.0](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases/tag/v1.2.0) — 2026-12-15
-- [Catálogo de instalação](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases/tag/catalog)
-- [Consultar versões efetivamente disponíveis na M_STORE](https://github.com/nunovelasco-creator/M_STORE#estado-atual--current-status)
+- [Installation catalog](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases/tag/catalog)
+- [See versions actually available in M_STORE](https://github.com/nunovelasco-creator/M_STORE#current-status)
 
-### Histórico recente / Recent changes
+### Recent changes
 
 - [e827f7a8](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/e827f7a855eef874fb61703d60e7279f82284cf5) · 2026-12-17 — docs: record verified M&#95;STORE distribution status
 - [3ba8cb9c](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/3ba8cb9c66e99a893941e7e257e10a31ed895dbf) · 2026-12-16 — Serialize README and upstream documentation jobs to prevent concurrent writes
