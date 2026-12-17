@@ -13,7 +13,7 @@ ui.open('MAIN');hit('dashboard-map');assert.strictEqual(ui.page(),'COCKPIT_NAV')
 const modes=app.settings.find(s=>s.key==='mapHostMode').options.map(o=>o[0]);
 for(const mode of ['center_panel','fullview_dials','native']){hit('setting-mapHostMode');hit('option-'+modes.indexOf(mode));assert.strictEqual(values.mapHostMode,mode);assert.strictEqual(ui.page(),'COCKPIT_NAV');}
 hit('back');assert.strictEqual(ui.page(),'MAIN');hit('home-fullview');assert.strictEqual(values.mapHostMode,'fullview_dials');hit('home-fullview');assert.strictEqual(values.mapHostMode,'center_panel');
-hit('rail-WAZE');for(const mode of modes){hit('setting-mapHostMode');hit('option-'+modes.indexOf(mode));assert.strictEqual(values.mapHostMode,mode);assert.strictEqual(ui.page(),'WAZE');}
+hit('rail-BMW_FUNCTIONS');hit('bmw-waze');for(const mode of modes){hit('setting-mapHostMode');hit('option-'+modes.indexOf(mode));assert.strictEqual(values.mapHostMode,mode);assert.strictEqual(ui.page(),'WAZE');}
 ui.open('MAIN');
 values.homeShortcut1='off';ui.draw(cv);assert(!cv.targets.some(b=>b.key==='shortcut-1'));ui.open('HOME_CONFIG');ui.draw(cv);cv.targets.find(b=>b.key==='setting-homeShortcut1').run();ui.draw(cv);cv.targets.find(b=>b.key==='option-1').run();assert.strictEqual(values.homeShortcut1,'CLUSTER');ui.open('MAIN');hit('shortcut-1');assert.strictEqual(ui.page(),'CLUSTER');
 ui.open('HUD_EDITOR');ui.draw(cv);assert.strictEqual(values.posTarget,'hud_all');assert(!cv.targets.some(b=>b.key==='setting-posTarget'));ui.open('CLUSTER_EDITOR');ui.draw(cv);assert.strictEqual(values.posTarget,'turn_card');assert(cv.targets.some(b=>b.key==='setting-posTarget'));ui.open('WAZE');ui.draw(cv);assert(cv.targets.some(b=>b.key==='setting-nativeMapZoom'));

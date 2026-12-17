@@ -223,6 +223,7 @@ function createBackgroundRuntime(bg) {
         tick(nowMs, forceUi) {
             const now = typeof nowMs === 'number' ? nowMs : Date.now();
             const model = state.computeModel(now);
+            state.lastModel = model;
             renderer.render(model, settings.values, now);
             const animating = Boolean(model.telemetry && model.telemetry.hudNav && model.telemetry.hudNav.laneAnimating);
             syncLaneAnimTimer(animating);
@@ -1041,6 +1042,7 @@ mgu.run({
                 spec: ctx.spec, settings: settings, rows: premiumRows,
                 record: require('./kit/record'),
                 preview: () => renderer.layers,
+                dashboard: () => ({telemetry: runtime.lastModel ? runtime.lastModel.telemetry : null, demo: typeof hub.isDemoActive==='function'&&hub.isDemoActive(), driveMode: hub.live&&hub.live.driveMode ? hub.live.driveMode : null}),
                 wazeStatus: () => renderer.wazeStatus,
                 actions: premiumActions,
                 enabled: id => id!=='WIDGET_CHARGING'&&premiumEnabled[id] !== false,

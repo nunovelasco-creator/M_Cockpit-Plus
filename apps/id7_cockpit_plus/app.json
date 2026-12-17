@@ -2343,7 +2343,7 @@
       "key": "mUiSkin",
       "label": "Interface theme",
       "type": "choice",
-      "default": "carbon",
+      "default": "performance",
       "options": [
         [
           "carbon",
@@ -2356,6 +2356,10 @@
         [
           "light",
           "Light"
+        ],
+        [
+          "performance",
+          "M Performance"
         ]
       ]
     },
@@ -2407,7 +2411,7 @@
       "key": "homeShortcut1",
       "label": "Home shortcut 1",
       "type": "choice",
-      "default": "CLUSTER",
+      "default": "DRIVE_PROFILES",
       "options": [
         [
           "off",
@@ -2468,6 +2472,26 @@
         [
           "COCKPIT_NAV",
           "Map settings"
+        ],
+        [
+          "DRIVE_PROFILES",
+          "Driving profiles"
+        ],
+        [
+          "AVAS",
+          "AVAS"
+        ],
+        [
+          "FULLVIEW",
+          "FullView"
+        ],
+        [
+          "HOME_CONFIG",
+          "Quick access settings"
+        ],
+        [
+          "BMW_FUNCTIONS",
+          "BMW functions"
         ]
       ]
     },
@@ -2475,7 +2499,7 @@
       "key": "homeShortcut2",
       "label": "Home shortcut 2",
       "type": "choice",
-      "default": "HUD",
+      "default": "AVAS",
       "options": [
         [
           "off",
@@ -2536,6 +2560,26 @@
         [
           "COCKPIT_NAV",
           "Map settings"
+        ],
+        [
+          "DRIVE_PROFILES",
+          "Driving profiles"
+        ],
+        [
+          "AVAS",
+          "AVAS"
+        ],
+        [
+          "FULLVIEW",
+          "FullView"
+        ],
+        [
+          "HOME_CONFIG",
+          "Quick access settings"
+        ],
+        [
+          "BMW_FUNCTIONS",
+          "BMW functions"
         ]
       ]
     },
@@ -2543,7 +2587,7 @@
       "key": "homeShortcut3",
       "label": "Home shortcut 3",
       "type": "choice",
-      "default": "MEDIA_MENU",
+      "default": "FULLVIEW",
       "options": [
         [
           "off",
@@ -2604,6 +2648,26 @@
         [
           "COCKPIT_NAV",
           "Map settings"
+        ],
+        [
+          "DRIVE_PROFILES",
+          "Driving profiles"
+        ],
+        [
+          "AVAS",
+          "AVAS"
+        ],
+        [
+          "FULLVIEW",
+          "FullView"
+        ],
+        [
+          "HOME_CONFIG",
+          "Quick access settings"
+        ],
+        [
+          "BMW_FUNCTIONS",
+          "BMW functions"
         ]
       ]
     },
@@ -2611,7 +2675,7 @@
       "key": "homeShortcut4",
       "label": "Home shortcut 4",
       "type": "choice",
-      "default": "WAZE",
+      "default": "APPEARANCE",
       "options": [
         [
           "off",
@@ -2672,6 +2736,26 @@
         [
           "COCKPIT_NAV",
           "Map settings"
+        ],
+        [
+          "DRIVE_PROFILES",
+          "Driving profiles"
+        ],
+        [
+          "AVAS",
+          "AVAS"
+        ],
+        [
+          "FULLVIEW",
+          "FullView"
+        ],
+        [
+          "HOME_CONFIG",
+          "Quick access settings"
+        ],
+        [
+          "BMW_FUNCTIONS",
+          "BMW functions"
         ]
       ]
     },
@@ -2679,7 +2763,7 @@
       "key": "homeShortcut5",
       "label": "Home shortcut 5",
       "type": "choice",
-      "default": "CLUSTER_EDITOR",
+      "default": "HOME_CONFIG",
       "options": [
         [
           "off",
@@ -2740,6 +2824,26 @@
         [
           "COCKPIT_NAV",
           "Map settings"
+        ],
+        [
+          "DRIVE_PROFILES",
+          "Driving profiles"
+        ],
+        [
+          "AVAS",
+          "AVAS"
+        ],
+        [
+          "FULLVIEW",
+          "FullView"
+        ],
+        [
+          "HOME_CONFIG",
+          "Quick access settings"
+        ],
+        [
+          "BMW_FUNCTIONS",
+          "BMW functions"
         ]
       ]
     },
@@ -2808,6 +2912,26 @@
         [
           "COCKPIT_NAV",
           "Map settings"
+        ],
+        [
+          "DRIVE_PROFILES",
+          "Driving profiles"
+        ],
+        [
+          "AVAS",
+          "AVAS"
+        ],
+        [
+          "FULLVIEW",
+          "FullView"
+        ],
+        [
+          "HOME_CONFIG",
+          "Quick access settings"
+        ],
+        [
+          "BMW_FUNCTIONS",
+          "BMW functions"
         ]
       ]
     }

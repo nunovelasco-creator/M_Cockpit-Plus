@@ -11,9 +11,11 @@ Status: current generic button dashboard rejected by owner on 2026-12-17. Functi
 - Three graphical preview cards: DKOMBI, HUD and Multimedia, using actual renderer/metadata where available; clearly label illustration or unavailable values. Preserve original media functionality and known FullView limitations.
 - Bottom customizable quick actions with distinct icons: Driving Profiles, AVAS, FullView, active skin, shortcuts. Unavailable BMW functions must be clearly disabled, not simulated as working. Retain all previously supported settings and map modes in practical submenus.
 
-## Shared M_Tube design system
+## Mandatory master image (clarification 17 December 2026)
 
-Read `apps/m_tube/screen.js`, `m-theme.js`, `carbon-texture.js` and the renderer in the M_Tube repository at a verified revision. Reuse compatible rendering primitives, material previews, focus treatments, fonts, icon geometry and fullscreen layout locally in M_Cockpit Plus. Do not modify M_Tube or its frozen Alpha 3. Preserve native ownership, warning visibility, navigation, vehicle signal behavior and existing protections.
+The owner's uploaded image, `Resultado da análise 1.webp`, is the sole visual master. M_Tube is not a visual reference, nor are its fonts, skins, buttons or design system a requirement. Do not copy its visual style. The 1672 × 941 reference is composed for the actual 1920 × 720 MGU using independent, undistorted artwork and native clickable elements. Use the original reference's composition, colors, hierarchy, rail and five bottom tiles. Existing BMW touch ownership remains intact.
+
+The static car, gauge ring and example DKOMBI/HUD artwork are crops of the approved reference; the gauge's sample speed, unit and gear have been removed from the asset and are rendered as live data. The dashboard reads the existing signal model and explicitly identifies simulation. The DKOMBI/HUD tiles are labeled examples; editors continue to use actual available renderer layers. Media uses the original available cover; unverified playback commands, driving profile changes and AVAS writes must not be presented as working. The default theme is M Performance. Older alternative skins and settings remain selectable.
 
 ## Acceptance gate
 

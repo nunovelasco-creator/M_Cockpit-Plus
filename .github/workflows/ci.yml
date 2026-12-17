@@ -33,6 +33,7 @@ jobs:
       - name: Run automated test suite
         env:
           REQUIRE_DIST: "1"
+          M_COCKPIT_PREVIEW_DIR: visual-preview
         run: |
           node test/run_tests.js
           node test/fullview_companion_test.js
@@ -43,6 +44,16 @@ jobs:
           node test/m_premium_ui_test.js
           node test/m_menu_coverage_test.js
           node test/m_native_back_test.js
+          node test/m_dashboard_v2_test.js
+
+      - name: Archive actual candidate UI renders (no package)
+        if: github.ref == 'refs/heads/candidate/v2-premium-redesign'
+        uses: actions/upload-artifact@v4
+        with:
+          name: m-cockpit-v2-actual-ui-previews
+          path: visual-preview/*.png
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Dry-run no-SDK release build & catalog check
         run: |
