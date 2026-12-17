@@ -8,8 +8,14 @@ const ui=p.create({spec:app,settings:{get:k=>values[k],display:k=>String(values[
 const cv={own:true,fillRect(){},roundRect(){},text(){}};
 ui.open('GENERAL');ui.draw(cv);cv.targets.find(b=>b.key==='system-config').run();ui.draw(cv);assert(cv.targets.some(b=>b.key==='setting-enabled'));cv.targets.find(b=>b.key==='setting-enabled').run();assert.strictEqual(cycled,'enabled');
 ui.open('LAYOUT_POS');ui.draw(cv);cv.targets.find(b=>b.key==='setting-posStep').run();ui.draw(cv);assert(cv.targets.some(b=>b.key==='option-0'));cv.targets.find(b=>b.key==='option-0').run();assert.strictEqual(values.posStep,'2');ui.draw(cv);let found=false;for(let i=0;i<5;i++){ui.draw(cv);for(const b of cv.targets){assert(b.x>=0&&b.y>=0&&b.x+b.w<=p.W&&b.y+b.h<=p.H);if(b.key==='action-BTN_SIZE_PLUS'){b.run();found=true;}}const n=cv.targets.find(b=>b.key==='next');if(!n)break;n.run();}assert(found);assert.strictEqual(called,'BTN_SIZE_PLUS');
-ui.open('MAIN');ui.draw(cv);cv.targets.find(b=>b.key==='map-center_panel').run();assert.strictEqual(values.mapHostMode,'center_panel');cv.targets.find(b=>b.key==='map-fullview_dials').run();assert.strictEqual(values.mapHostMode,'fullview_dials');cv.targets.find(b=>b.key==='map-native').run();assert.strictEqual(values.mapHostMode,'native');
-values.homeShortcut1='off';ui.draw(cv);assert(!cv.targets.some(b=>b.key==='shortcut-1'));ui.open('HOME_CONFIG');ui.draw(cv);cv.targets.find(b=>b.key==='setting-homeShortcut1').run();ui.draw(cv);cv.targets.find(b=>b.key==='option-1').run();assert.strictEqual(values.homeShortcut1,'CLUSTER');
+const hit=k=>{ui.draw(cv);const t=cv.targets.find(b=>b.key===k);assert(t,'Missing '+k+' in '+JSON.stringify(ui.state()));t.run();};
+ui.open('MAIN');hit('dashboard-map');assert.strictEqual(ui.page(),'COCKPIT_NAV');
+const modes=app.settings.find(s=>s.key==='mapHostMode').options.map(o=>o[0]);
+for(const mode of ['center_panel','fullview_dials','native']){hit('setting-mapHostMode');hit('option-'+modes.indexOf(mode));assert.strictEqual(values.mapHostMode,mode);assert.strictEqual(ui.page(),'COCKPIT_NAV');}
+hit('back');assert.strictEqual(ui.page(),'MAIN');hit('home-fullview');assert.strictEqual(values.mapHostMode,'fullview_dials');hit('home-fullview');assert.strictEqual(values.mapHostMode,'center_panel');
+hit('rail-WAZE');for(const mode of modes){hit('setting-mapHostMode');hit('option-'+modes.indexOf(mode));assert.strictEqual(values.mapHostMode,mode);assert.strictEqual(ui.page(),'WAZE');}
+ui.open('MAIN');
+values.homeShortcut1='off';ui.draw(cv);assert(!cv.targets.some(b=>b.key==='shortcut-1'));ui.open('HOME_CONFIG');ui.draw(cv);cv.targets.find(b=>b.key==='setting-homeShortcut1').run();ui.draw(cv);cv.targets.find(b=>b.key==='option-1').run();assert.strictEqual(values.homeShortcut1,'CLUSTER');ui.open('MAIN');hit('shortcut-1');assert.strictEqual(ui.page(),'CLUSTER');
 ui.open('HUD_EDITOR');ui.draw(cv);assert.strictEqual(values.posTarget,'hud_all');assert(!cv.targets.some(b=>b.key==='setting-posTarget'));ui.open('CLUSTER_EDITOR');ui.draw(cv);assert.strictEqual(values.posTarget,'turn_card');assert(cv.targets.some(b=>b.key==='setting-posTarget'));ui.open('WAZE');ui.draw(cv);assert(cv.targets.some(b=>b.key==='setting-nativeMapZoom'));
 cv.own=false;ui.draw(cv);assert.strictEqual(cv.targets.length,0);
 console.log('Premium canvas navigation, settings, size action and native fallback passed');
