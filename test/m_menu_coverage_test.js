@@ -42,8 +42,11 @@ try{
  for(const st of app.settings)assert(seen.has(st.key)||hidden.has(st.key),'Unreachable setting '+st.key);
  ui.open('CLUSTER');hit('action-BTN_SPEED_MENU');assert.strictEqual(ui.state().page,'CLUSTER'); // mock actions do not navigate; real bindings tested by head-unit suite
  ui.open('MAIN');const stale=draw().find(q=>q.key==='shortcut-1');hit('rail-HUD');if(stale){stale.run();assert.strictEqual(ui.page(),'HUD');}
- ui.open('MAIN');foreground=false;const mode=settings.get('mapHostMode');hit('map-native');assert.strictEqual(settings.get('mapHostMode'),mode);foreground=true;
- hit('map-native');assert.strictEqual(settings.get('mapHostMode'),'native');
+ ui.open('MAIN');foreground=false;const mode=settings.get('mapHostMode');hit('home-fullview');assert.strictEqual(settings.get('mapHostMode'),mode);hit('dashboard-map');assert.strictEqual(ui.page(),'MAIN');foreground=true;
+ hit('dashboard-map');assert.strictEqual(ui.page(),'COCKPIT_NAV');hit('setting-mapHostMode');
+ const nativeIndex=allKeys.get('mapHostMode').options.findIndex(o=>o[0]==='native');assert(nativeIndex>=0);
+ foreground=false;hit('option-'+nativeIndex);assert.strictEqual(settings.get('mapHostMode'),mode);assert.strictEqual(ui.state().choice,'mapHostMode');foreground=true;
+ hit('option-'+nativeIndex);assert.strictEqual(settings.get('mapHostMode'),'native');
  ui.open('APPEARANCE');hit('setting-mUiSkin');hit('option-2');assert.strictEqual(settings.get('mUiSkin'),'light');
  hit('setting-mUiTexture');hit('option-4');assert.strictEqual(settings.get('mUiTexture'),'hexa');
  const persisted=new Settings(app.settings);assert.strictEqual(persisted.get('mUiSkin'),'light');assert.strictEqual(persisted.get('mUiTexture'),'hexa');assert.strictEqual(persisted.get('mapHostMode'),'native');
