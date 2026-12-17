@@ -34,7 +34,7 @@ O catálogo atual prevalece sobre este registo datado. A inclusão no catálogo 
 
 > Secção gerada automaticamente a partir do código, releases e catálogo. Não implica validação física no MGU. As secções descritivas abaixo mantêm o histórico do projeto.
 
-- **Última alteração na main:** [3ba8cb9c](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/3ba8cb9c66e99a893941e7e257e10a31ed895dbf) — 2026-12-16
+- **Última alteração na main:** [e827f7a8](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/e827f7a855eef874fb61703d60e7279f82284cf5) — 2026-12-17
 - **Código e histórico:** [Commits](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases) · [Testes / Actions](https://github.com/nunovelasco-creator/M_Cockpit-Plus/actions)
 - **Base upstream registada:** [8459ae5f](https://github.com/Hyperionism/idrive7-cockpit-plus/commit/8459ae5f1b70a024cd96aac607f3f5432899b3e4)
 
@@ -56,6 +56,7 @@ O catálogo atual prevalece sobre este registo datado. A inclusão no catálogo 
 
 ### Histórico recente / Recent changes
 
+- [e827f7a8](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/e827f7a855eef874fb61703d60e7279f82284cf5) · 2026-12-17 — docs: record verified M&#95;STORE distribution status
 - [3ba8cb9c](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/3ba8cb9c66e99a893941e7e257e10a31ed895dbf) · 2026-12-16 — Serialize README and upstream documentation jobs to prevent concurrent writes
 - [5224b1b2](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/5224b1b2d322b02b5e786a2fb3aa3577489acac6) · 2026-12-16 — docs: mirror original application documentation
 - [22d7b985](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/22d7b985d88e739434c4357404f2369f3bc2a45d) · 2026-12-16 — Mirror original README, instructions, media and attribution while retaining M modifications
@@ -63,7 +64,6 @@ O catálogo atual prevalece sobre este registo datado. A inclusão no catálogo 
 - [c8dc8792](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/c8dc87923cb7d87caf47d72062fcf6c319c953c4) · 2026-12-16 — Check upstream every 12 hours
 - [328922eb](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/328922eb7e9f315a943da73e5213415a38cc7a86) · 2026-12-16 — Enable immediate validation on workflow updates
 - [bcf5757d](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/bcf5757dbd651583718dacdfe9c86b16a1602089) · 2026-12-16 — Integrate validated non-overlapping upstream updates and dispatch full release build
-- [c2e47997](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commit/c2e47997ff08b547e3990db943cc092ed6988307) · 2026-12-16 — Track accepted Cockpit upstream commit
 
 <!-- M-DOCS:END -->
 
