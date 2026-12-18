@@ -133,9 +133,14 @@ function draw(cv,height,buttons,settings,data,art){
    tx(cv,'Exemplo',ax+5,ay+ah-4,10,'#c0d0e0');
   }else{
    const z=Math.min(ah,78);rr(cv,ax,ay,z,z,9,'#182f49');
-   if(!art.cover(cv,m.media,ax,ay,z,z))icon(cv,'music',ax+z/2,ay+z/2,1.7,'#8fbad8');
-   const c='#7b94ad';icon(cv,'prev',ax+z+28,ay+z*.44,.65,c);icon(cv,m.media.playing?'pause':'play',ax+z+65,ay+z*.44,.8,c);icon(cv,'next',ax+z+102,ay+z*.44,.65,c);
-   tx(cv,'Controlos não ligados',ax+z+14,ay+z*.76,12,quiet);
+   if(m.media.active!==true||!art.cover(cv,m.media,ax,ay,z,z))icon(cv,'music',ax+z/2,ay+z/2,1.7,'#8fbad8');
+   // Read-only native media metadata until a supported transport API is available.
+   const active=m.media.active===true;
+   const title=active&&typeof m.media.title==='string'&&m.media.title.trim()?m.media.title.trim():'Sem título';
+   const artist=active&&typeof m.media.artist==='string'?m.media.artist.trim():'';
+   tx(cv,fit(active?title:'Sem multimédia',17),ax+z+10,ay+z*.32,14,ink);
+   tx(cv,fit(artist,19),ax+z+10,ay+z*.57,12,quiet);
+   tx(cv,active?(m.media.playing===true?'A reproduzir':'Em pausa'):'Sem dados ativos',ax+z+10,ay+z*.82,12,quiet);
   }
   const txX=b.x+b.w*.51;const title=b.key==='dashboard-hud'?'HEAD-UP DISPLAY':b.label;
   tx(cv,title,txX,b.y+b.h*.44,22,ink);const detail=b.key==='dashboard-media'?(settings.get('mapHostMode')==='fullview_dials'?'FullView · Capa atual':'Capa original BMW'):b.detail;
