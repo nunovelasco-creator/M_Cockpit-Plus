@@ -3354,9 +3354,9 @@ function inBox(x, y, box) {
 
         const iconBuf = fs.readFileSync(path.join(APP_DIR, 'icon.png'));
         assert.strictEqual(iconBuf.slice(0, 8).toString('hex'), '89504e470d0a1a0a', 'icon.png must be valid PNG');
-        assert.strictEqual(iconBuf.readUInt32BE(16),352,'approved icon width');
-        assert.strictEqual(iconBuf.readUInt32BE(20),352,'approved icon height');
-        assert.strictEqual(require('crypto').createHash('sha256').update(iconBuf).digest('hex'),'fd9fa7ed8b48eed20c832f8f8561b596b33f9aa6401ee3a38ec94c0a2e9e2258','approved icon bytes');
+        assert.strictEqual(iconBuf.readUInt32BE(16),140,'approved icon width');
+        assert.strictEqual(iconBuf.readUInt32BE(20),140,'approved icon height');
+        assert.strictEqual(require('crypto').createHash('sha256').update(iconBuf).digest('hex'),'b0e7e800ad0089bedf7c95cd19ea69e0b73b1bfcaeb2c92ef8339a53b1b1d717','approved icon bytes');
 
         const mguRepo = JSON.parse(fs.readFileSync(path.join(ROOT, 'mgu-repo.json'), 'utf8'));
         assert.strictEqual(mguRepo.schema, 1);
