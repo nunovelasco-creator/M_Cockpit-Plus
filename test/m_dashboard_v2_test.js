@@ -29,6 +29,16 @@ try{
  for(const key of ['rail-MAIN','rail-CLUSTER','rail-HUD','rail-MEDIA_MENU','rail-BMW_FUNCTIONS','rail-APPEARANCE','rail-GENERAL','dashboard-map','dashboard-cluster','dashboard-hud','dashboard-media','shortcut-1','shortcut-2','home-fullview','home-theme','custom-home'])assert(r.targets.some(b=>b.key===key),key);
  r.targets.find(b=>b.key==='shortcut-1').run();assert.strictEqual(ui.page(),'DRIVE_PROFILES');
  r=render('MAIN');r.targets.find(b=>b.key==='shortcut-2').run();assert.strictEqual(ui.page(),'AVAS');
+ // Exercise the real dashboard rendering path with controlled test fixtures.
+ const cover={w:2,h:2,d:Buffer.alloc(16,255)};
+ data={telemetry:{media:{active:true,playing:true,title:'Test track',artist:'Test artist',cover,coverRev:1}},demo:false};
+ r=render('MAIN');assert(r.images.has(dash.ART.cover),'Active native media cover must render');
+ data.telemetry.media.playing=false;
+ r=render('MAIN');assert(r.images.has(dash.ART.cover),'Paused native media must retain its cover');
+ data.telemetry.media.active=false;
+ r=render('MAIN');assert(!r.images.has(dash.ART.cover),'Disconnected media must not render stale cover');
+ data.telemetry.media={active:true,playing:true,cover:{w:2,h:2,d:Buffer.alloc(3)},coverRev:2};
+ r=render('MAIN');assert(!r.images.has(dash.ART.cover),'Malformed cover must not render');
  data={telemetry:{},demo:false};render('MAIN','02-dashboard-no-data.png');
  for(const p of [['CLUSTER_EDITOR','03-editor-dkombi.png'],['HUD_EDITOR','04-editor-hud.png'],['MEDIA_MENU','05-multimedia.png'],['BMW_FUNCTIONS','06-bmw-functions.png'],['APPEARANCE','07-themes.png'],['HOME_CONFIG','08-quick-access.png']])render(p[0],p[1]);
  console.log('Approved V2 artwork, real/missing telemetry, seven navigation entries, five configurable tiles and native Recorder fullscreen previews passed');
