@@ -1,13 +1,26 @@
 # M_Cockpit Plus
 
+<!-- M-PROJECT-UPDATE:BEGIN -->
+<img src="apps/id7_cockpit_plus/icon.png" alt="M_Cockpit Plus launcher icon" width="144" />
+
+## Latest project update — 2026-12-18
+
+The HD launcher is present in the repository. The V2.0 premium redesign is under private development on the candidate/v2-premium-redesign branch (latest inspected commit covers native-media dashboard playback and disconnected rendering regressions). The app remains withdrawn until owner testing and publication approval; retained helper components are not the app.
+
+[Private V2.0 candidate branch](https://github.com/nunovelasco-creator/M_Cockpit-Plus/tree/candidate/v2-premium-redesign)
+
+[Approved HD icon master](https://github.com/nunovelasco-creator/M_STORE/blob/main/branding/hd-352/M_Cockpit-Plus.png) · [Source history](https://github.com/nunovelasco-creator/M_Cockpit-Plus/commits/main) · [Releases](https://github.com/nunovelasco-creator/M_Cockpit-Plus/releases)
+<!-- M-PROJECT-UPDATE:END -->
+
+
 <!-- M-DISTRIBUTION:BEGIN -->
 ## M_STORE distribution
 
-**Status checked on 2026-12-17:** Withdrawn by the owner. V2.0 is under development and not authorized for distribution until private validation. Retained helper components do not constitute distribution of the app.
+**Status checked on 2026-12-18:** Withdrawn by the owner. V2.0 is under private development and is not authorized for distribution until owner validation. Retained helper components do not constitute distribution of the app.
 
-[Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration and documentation policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
+[Current catalog](https://github.com/nunovelasco-creator/M_STORE/blob/main/catalog.json) · [Sync status](https://github.com/nunovelasco-creator/M_STORE/blob/main/status.json) · [Integration policy](https://github.com/nunovelasco-creator/M_STORE/blob/main/UPSTREAM_POLICY.md)
 
-The live catalog takes precedence over this dated snapshot. Catalog inclusion does not establish physical MGU validation.
+The live catalog takes precedence over this dated snapshot.
 <!-- M-DISTRIBUTION:END -->
 
 <!-- M-UPSTREAM-DOCS:BEGIN -->
