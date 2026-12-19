@@ -29,6 +29,18 @@ try{
  for(const key of ['rail-MAIN','rail-CLUSTER','rail-HUD','rail-MEDIA_MENU','rail-BMW_FUNCTIONS','rail-APPEARANCE','rail-GENERAL','dashboard-map','dashboard-cluster','dashboard-hud','dashboard-media','shortcut-1','shortcut-2','home-fullview','home-theme','custom-home'])assert(r.targets.some(b=>b.key===key),key);
  r.targets.find(b=>b.key==='shortcut-1').run();assert.strictEqual(ui.page(),'DRIVE_PROFILES');
  r=render('MAIN');r.targets.find(b=>b.key==='shortcut-2').run();assert.strictEqual(ui.page(),'AVAS');
+ // Native artwork cache must refresh even if the provider reuses its revision.
+ const registered=[];
+ const fakeRecord={imageById:new Map(),setImage(id,w,h,d){this.imageById.set(id,true);registered.push(Buffer.from(d));}};
+ const art=dash.createArt(fakeRecord),cv={image(){}};
+ const reused={coverRev:1,cover:{w:1,h:1,d:Buffer.alloc(4,255)}};
+ assert(art.cover(cv,reused,0,0,1,1));
+ assert(art.cover(cv,reused,0,0,1,1));
+ assert.strictEqual(registered.length,1,'Unchanged artwork must not be registered again');
+ reused.cover.d.fill(42);
+ assert(art.cover(cv,reused,0,0,1,1));
+ assert.strictEqual(registered.length,2,'Changed pixels must refresh even with unchanged revision');
+ assert.strictEqual(registered[1][0],42);
  // Exercise the real dashboard rendering path with controlled test fixtures.
  const cover={w:2,h:2,d:Buffer.alloc(16,255)};
  data={telemetry:{media:{active:true,playing:true,title:'Test track',artist:'Test artist',cover,coverRev:1}},demo:false};
