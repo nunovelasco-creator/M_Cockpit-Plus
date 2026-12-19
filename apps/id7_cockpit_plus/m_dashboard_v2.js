@@ -140,10 +140,10 @@ function draw(cv,height,buttons,settings,data,art){
    const artist=active&&typeof m.media.artist==='string'?m.media.artist.trim():'';
    tx(cv,fit(active?title:'Sem multimédia',17),ax+z+10,ay+z*.32,14,ink);
    tx(cv,fit(artist,19),ax+z+10,ay+z*.57,12,quiet);
-   tx(cv,active?(m.media.playing===true?'A reproduzir':'Em pausa'):'Sem dados ativos',ax+z+10,ay+z*.82,12,quiet);
+   tx(cv,active?(m.media.playing===true?'A reproduzir':m.media.playing===false?'Em pausa':'Estado desconhecido'):'Sem dados ativos',ax+z+10,ay+z*.82,12,quiet);
   }
   const txX=b.x+b.w*.51;const title=b.key==='dashboard-hud'?'HEAD-UP DISPLAY':b.label;
-  tx(cv,title,txX,b.y+b.h*.44,22,ink);const detail=b.key==='dashboard-media'?(settings.get('mapHostMode')==='fullview_dials'?'FullView · Capa atual':'Capa original BMW'):b.detail;
+  tx(cv,title,txX,b.y+b.h*.44,22,ink);const detail=b.key==='dashboard-media'?'Capa original BMW':b.detail;
   tx(cv,fit(detail,29),txX,b.y+b.h*.69,16,quiet);icon(cv,'chevron',b.x+b.w-18,b.y+b.h/2,1.1,ink);
  }
  for(const b of buttons.filter(b=>b.key.indexOf('shortcut-')===0||['home-fullview','home-theme','custom-home'].includes(b.key))){
