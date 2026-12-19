@@ -5,6 +5,17 @@ const values={};app.settings.forEach(s=>values[s.key]=s.default);
 let cycled=null,called=null;
 const actions={};app.screens.forEach(s=>[].concat(s.items||[],Array.isArray(s.settings)?s.settings:[]).forEach(e=>{if(Array.isArray(e)&&e[0]==='button')actions[e[1]]=()=>{};}));
 const ui=p.create({spec:app,settings:{get:k=>values[k],display:k=>String(values[k]),cycle:k=>{cycled=k;},set:(k,v)=>{values[k]=v;}},rows:{},actions,action:id=>{called=id;},native:()=>{},close:()=>{}});
+// Legacy shortcut migration must not overwrite an explicitly selected skin.
+for(const skin of ['carbon','dark','light','performance']){
+ const saved={...values,mUiSkin:skin};
+ ['CLUSTER','HUD','MEDIA_MENU','WAZE','CLUSTER_EDITOR','HUD_EDITOR'].forEach((v,i)=>saved['homeShortcut'+(i+1)]=v);
+ const opts={spec:app,settings:{get:k=>saved[k],set:(k,v)=>{saved[k]=v;}},rows:{},actions,action:()=>{},native:()=>{},close:()=>{}};
+ p.create(opts);
+ assert.strictEqual(saved.mUiSkin,skin,'Shortcut migration must preserve '+skin);
+ assert.strictEqual(saved.homeShortcut1,'DRIVE_PROFILES');
+ p.create(opts);
+ assert.strictEqual(saved.mUiSkin,skin,'Reopening must preserve '+skin);
+}
 const cv={own:true,fillRect(){},roundRect(){},text(){}};
 ui.open('GENERAL');ui.draw(cv);cv.targets.find(b=>b.key==='system-config').run();ui.draw(cv);assert(cv.targets.some(b=>b.key==='setting-enabled'));cv.targets.find(b=>b.key==='setting-enabled').run();assert.strictEqual(cycled,'enabled');
 ui.open('LAYOUT_POS');ui.draw(cv);cv.targets.find(b=>b.key==='setting-posStep').run();ui.draw(cv);assert(cv.targets.some(b=>b.key==='option-0'));cv.targets.find(b=>b.key==='option-0').run();assert.strictEqual(values.posStep,'2');ui.draw(cv);let found=false;for(let i=0;i<5;i++){ui.draw(cv);for(const b of cv.targets){assert(b.x>=0&&b.y>=0&&b.x+b.w<=p.W&&b.y+b.h<=p.H);if(b.key==='action-BTN_SIZE_PLUS'){b.run();found=true;}}const n=cv.targets.find(b=>b.key==='next');if(!n)break;n.run();}assert(found);assert.strictEqual(called,'BTN_SIZE_PLUS');
