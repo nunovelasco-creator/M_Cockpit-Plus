@@ -43,7 +43,6 @@ function create(o){
  const legacy=['CLUSTER','HUD','MEDIA_MENU','WAZE','CLUSTER_EDITOR','HUD_EDITOR'];
  if(legacy.every((v,i)=>o.settings.get('homeShortcut'+(i+1))===v)){
   ['DRIVE_PROFILES','AVAS','FULLVIEW','APPEARANCE','HOME_CONFIG','HUD_EDITOR'].forEach((v,i)=>o.settings.set('homeShortcut'+(i+1),v));
-  if(o.settings.get('mUiSkin')==='carbon')o.settings.set('mUiSkin','performance');
  }
  const map=Object.assign({},virtual);o.spec.screens.filter(s=>s.kind!=='canvas').forEach(s=>map[s.name]=s);
  const settings={};(o.spec.settings||[]).forEach(s=>settings[s.key]=s);
