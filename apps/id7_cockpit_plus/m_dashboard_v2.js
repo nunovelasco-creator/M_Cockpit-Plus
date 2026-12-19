@@ -68,7 +68,7 @@ function homeLayout(height,settings,open,root,shortcutTitles){
  return out;
 }
 function createArt(record){
- let coverRev=null;
+ let coverRev=null,coverBytes=null,coverWidth=0,coverHeight=0;
  function register(id,img){if(!record||typeof record.setImage!=='function'||!img)return false;record.setImage(id,img.w,img.h,img.rgba);return true;}
  function crop(img,x,y,w,h){const d=Buffer.alloc(w*h*4);for(let row=0;row<h;row++){const a=((y+row)*img.w+x)*4;img.rgba.copy(d,row*w*4,a,a+w*4);}return{w,h,rgba:d};}
  function ensure(){
@@ -78,7 +78,7 @@ function createArt(record){
   return true;
  }
  function show(cv,id,x,y,w,h){if(!cv.image||!ensure())return false;cv.image(id,x,y,w,h);return true;}
- function cover(cv,m,x,y,w,h){const a=m&&m.cover;if(!cv.image||!record||!record.imageById||!a||!Buffer.isBuffer(a.d)||!Number.isInteger(a.w)||!Number.isInteger(a.h)||a.w<1||a.h<1||a.w*a.h>400000||a.d.length!==a.w*a.h*4)return false;if(coverRev!==m.coverRev||!record.imageById.has(ART.cover)){record.setImage(ART.cover,a.w,a.h,a.d);coverRev=m.coverRev;}cv.image(ART.cover,x,y,w,h);return true;}
+ function cover(cv,m,x,y,w,h){const a=m&&m.cover;if(!cv.image||!record||!record.imageById||!a||!Buffer.isBuffer(a.d)||!Number.isInteger(a.w)||!Number.isInteger(a.h)||a.w<1||a.h<1||a.w*a.h>400000||a.d.length!==a.w*a.h*4)return false;if(coverRev!==m.coverRev||coverWidth!==a.w||coverHeight!==a.h||!coverBytes||!coverBytes.equals(a.d)||!record.imageById.has(ART.cover)){record.setImage(ART.cover,a.w,a.h,a.d);coverRev=m.coverRev;coverWidth=a.w;coverHeight=a.h;coverBytes=Buffer.from(a.d);}cv.image(ART.cover,x,y,w,h);return true;}
  return{ensure,show,cover};
 }
 function background(cv,height,light){
